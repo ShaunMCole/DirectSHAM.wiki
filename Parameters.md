@@ -1,5 +1,7 @@
 # Parameters
 
+Page detailing all parameters
+
 ## Cosmology
 
 Analysis cosmology (all distances in Mpc/h):
