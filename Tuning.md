@@ -3,6 +3,35 @@
 Notes on the methodology for further tuning the clustering parameters beyond
 the baseline model (σ_{v,0}=0.18, σ_{v,1}=0.30, σ_col=0.0, α_v=0.0).
 
+
+## Motivation — KP comparison
+
+Comparison of our mock statistics table (sent to Shun Saito et al., Nov 9)
+with the KP HOD-fit results confirms that the faint-end clustering deficit is
+real and shows up consistently across multiple diagnostics.
+
+**Linear bias:** Our mock bias tracks the BGS HOD-fit values well at
+z > 0.1 where the clustering agrees with the data. At low redshift
+(z = 0.027–0.068) our bias is systematically low, consistent with the
+clustering underprediction seen in Figs 9 and 16 for the faintest
+luminosity-threshold samples. The bias and clustering plots are telling
+the same story.
+
+**Satellite fraction:** Good agreement across all stellar mass and redshift
+bins — reassuring that the mock HOD structure is physically reasonable even
+where the clustering amplitude is off.
+
+**Median host halo mass:** Our values are in h⁻¹M☉ while the KP HOD-fit
+values are in M☉. The ~0.15–0.20 dex offset between the two is consistent
+with log₁₀(1/h) = log₁₀(1/0.677) ≈ 0.17 dex. The relative trends with
+stellar mass and redshift are consistent once this shift is accounted for.
+Note to add to any future table: explicitly state h⁻¹M☉ units.
+
+**Conclusion:** The faint-end (low redshift, low stellar mass) clustering
+deficit is confirmed by an independent diagnostic. This motivates the α_v
+tuning described below, which aims to boost the clustering amplitude of the
+faintest samples without disrupting the well-fit brighter ones.
+
 ## Consolidation
 
 Before creating new models, back up the current directory tree so that the
