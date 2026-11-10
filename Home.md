@@ -13,6 +13,7 @@ The method is described in **Cole et al. (2026, MNRAS submitted)**.
 | [[Samples]] | Luminosity, colour, stellar mass and LSS sample definitions |
 | [[Figures]] | Script-to-figure mapping for the paper |
 | [[BGS-FAINT]] | Plans for extending the method to the BGS-FAINT survey |
+| [[Tuning]] | Plans for tuning the model to improve the clustering|
 
 ## Quick start
 

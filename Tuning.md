@@ -1,6 +1,6 @@
 # Tuning
 
-Some notes on the methodology to follow to further tune the clustering parameters
+Some further notes on the methodology to follow to further tune the clustering parameters
 
 ## Consolidation
 
