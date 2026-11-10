@@ -7,6 +7,10 @@ compute nodes are required for `make_checkpoint.py`, `make_checkpoint_snap.py`
 and all clustering scripts. **Always request 512 GB** — 128 GB causes OOM
 failures on large random files (50M rows).
 
+**Always run scripts from `~/DirectSHAM/pipeline/`** — a `data/` symlink there points to the K-correction files. Running from the parent directory will fail with a `FileNotFoundError` on the K-correction data.
+
+All work runs on NERSC Perlmutter.
+
 ```bash
 # Set up the DESI software environment
 source /global/common/software/desi/users/adematti/cosmodesi_environment.sh main
