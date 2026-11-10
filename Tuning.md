@@ -38,9 +38,10 @@ The 6thOct/ data tree is 453 GB — too large to copy. Since new model runs
 write to new subdirectories named by their parameters and seed, nothing in
 the existing tree will be overwritten. The CWR model data is safe at:
 
-'''/global/cfs/cdirs/desi/users/smcole/DirectSHAM/6thOct/
+```/global/cfs/cdirs/desi/users/smcole/DirectSHAM/6thOct/
 N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.00/
-lightcone_sig_lgv0.18_0.30_fc0.00_al0.00'''
+lightcone_sig_lgv0.18_0.30_fc0.00_al0.00
+```
 
 
 As an extra precaution these directories have been made read-only:
