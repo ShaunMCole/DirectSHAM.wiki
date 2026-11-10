@@ -1,15 +1,5 @@
 # Tuning
 
-Some further notes on the methodology to follow to further tune the clustering parameters
-
-## Consolidation
-
-## Second seed
-
-## Colour-blind clustering
-
-# Tuning
-
 Notes on the methodology for further tuning the clustering parameters beyond
 the baseline model (σ_{v,0}=0.18, σ_{v,1}=0.30, σ_col=0.0, α_v=0.0).
 
