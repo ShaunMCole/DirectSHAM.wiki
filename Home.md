@@ -1,0 +1,29 @@
+# DirectSHAM
+
+Pipeline for constructing mock DESI BGS catalogues from the Uchuu simulation using direct subhalo abundance matching (SHAM), and measuring their two-point clustering statistics.
+
+The method is described in **Cole et al. (2026, MNRAS submitted)**.
+
+## Contents
+
+| Page | Description |
+|------|-------------|
+| [[Pipeline]] | Scripts, workflows, data locations, computing environment |
+| [[Parameters]] | Scatter parametrisation, model parameters, current best-fit values |
+| [[Samples]] | Luminosity, colour, stellar mass and LSS sample definitions |
+| [[Figures]] | Script-to-figure mapping for the paper |
+| [[BGS-FAINT]] | Plans for extending the method to the BGS-FAINT survey |
+
+## Quick start
+
+```bash
+# On NERSC Perlmutter — set up environment
+source /global/common/software/desi/users/adematti/cosmodesi_environment.sh main
+export PYTHONPATH=:$SCRATCH/LSS/py:$HOME/ShaunColeDESI:$PYTHONPATH
+
+# Interactive compute node (always request 512 GB)
+salloc --nodes=1 --qos=interactive --constraint=cpu --account=desi \
+       --mem=512GB --time=04:00:00
+```
+
+Data lives under:
