@@ -27,3 +27,18 @@ salloc --nodes=1 --qos=interactive --constraint=cpu --account=desi \
 ```
 
 Data lives under:
+
+/global/cfs/cdirs/desi/users/smcole/DirectSHAM/6thOct/
+
+
+Current best-fit model:
+
+N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.00/
+
+
+## Status
+
+- Cut-sky mocks: complete
+- Lightcone mocks: complete (6 snapshots, z=0.00–0.50)
+- Clustering validation: complete (luminosity, colour, stellar mass, LSS samples)
+- Paper: submitted for DESI Collaboration Wide Review (CWR), November 2026
