@@ -34,29 +34,24 @@ faintest samples without disrupting the well-fit brighter ones.
 
 ## Consolidation
 
-Before creating new models, back up the current directory tree so that the
-CWR draft model is preserved and plots can be reproduced exactly.
+The 6thOct/ data tree is 453 GB — too large to copy. Since new model runs
+write to new subdirectories named by their parameters and seed, nothing in
+the existing tree will be overwritten. The CWR model data is safe at:
 
+'''/global/cfs/cdirs/desi/users/smcole/DirectSHAM/6thOct/
+N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.00/
+lightcone_sig_lgv0.18_0.30_fc0.00_al0.00'''
+
+
+As an extra precaution these directories have been made read-only:
 ```bash
-# On NERSC — create a dated snapshot of the current model tree
-cd /global/cfs/cdirs/desi/users/smcole/DirectSHAM
-cp -r 6thOct 6thOct_CWR_backup_Nov2026
+chmod -R a-w .../seed000_sig_lgv0.18_0.30_fc0.00_al0.00/
+chmod -R a-w .../lightcone_sig_lgv0.18_0.30_fc0.00_al0.00/
 ```
 
-The backup preserves:
-- All mock catalogues (cut-sky and lightcone)
-- All clustering outputs (luminosity, colour, stellar mass, LSS)
-- The checkpoint files for snap45 and all lightcone snapshots
-
-The main `6thOct/` tree continues to be used for new model runs. If a plot
-needs to be reproduced for the CWR paper, point scripts at
-`6thOct_CWR_backup_Nov2026/` instead.
-
-Also tag the current state of the code:
+The code state is tagged at the point of CWR submission:
 ```bash
-cd ~/DirectSHAM
 git tag -a cwr-draft-nov2026 -m "Model as submitted for CWR, November 2026"
-git push origin cwr-draft-nov2026
 ```
 
 ## Second seed
