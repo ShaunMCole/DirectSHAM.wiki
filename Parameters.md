@@ -61,7 +61,7 @@ and faint samples.
 
 FracZpeak (f_col,proxy) measures the relative assembly history of each subhalo
 among its N_neigh_vpeak nearest neighbours in Vpeak rank: values near 1 mean
-the subhalo assembled earlier than most neighbours.
+the subhalo assembled later than most neighbours.
 
 Gaussian noise of width σ_col is added to log₁₀(Mpeak_Scale) before
 f_col,proxy is computed, producing a perturbed rank f̃_col,proxy. As σ_col
@@ -79,11 +79,11 @@ Rather than drawing the Vpeak scatter ε independently, α_v introduces a
 correlation with assembly history:
 
 ε = σ_v [ α_v · x_col,proxy + √(1 − α_v²) · η ], η ~ N(0,1)
-x_col,proxy = √3 · (2 f_col,proxy − 1) (zero mean, unit variance)
+x_col,proxy = √3 · (1 − 2 f_col,proxy) (zero mean, unit variance)
 
 
 
-When α_v > 0, early-forming haloes (large f_col,proxy) receive a positive
+When α_v > 0, early-forming haloes (small f_col,proxy) receive a positive
 boost to their scattered Ṽ_peak and are preferentially matched to brighter
 galaxies. This increases the overall clustering amplitude of all
 luminosity-selected samples without altering the luminosity distribution.
