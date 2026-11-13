@@ -148,7 +148,7 @@ Then cancel SLURM array task 2 before submitting the checkpoint job array.
 | `measure_wp_cigale_bins.py` | compute | w(r_p) for all 19 KP CIGALE stellar mass × redshift bins; loops over KP Table I bins, reuses catalogues from multipole run, passes custom .npz edges to xirunpc.py for per-bin π_max (20 or 40 Mpc/h); r_p: 25 log bins 0.1–50 Mpc/h |
 | `plot_cigale_bin_clustering.py` | — | s²ξ₀(s): data (points+jackknife errors) vs mock (lines) for all 19 KP CIGALE stellar mass × redshift bin cells; 3×2 panel layout, one panel per redshift bin |
 | `plot_cigale_bin_wp.py` | — | w(r_p): data (points+jackknife errors) vs mock (lines) for all 19 KP CIGALE cells; 3×2 layout; per-bin π_max from KP Table I; log-log axes |
-
+| `measure_wp_cigale_bins.py` | compute | w(r_p) for all 19 KP CIGALE stellar mass × redshift bins; loops over KP Table I bins, reuses catalogues from multipole run; custom .npz edges for per-bin π_max (20 or 40 Mpc/h); r_p: 25 log bins 0.1–50 Mpc/h; skips bins whose GCcomb .npy already exists |
 
 ### Visualisation (paper figures)
 
