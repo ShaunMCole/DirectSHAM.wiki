@@ -164,6 +164,10 @@ Then cancel SLURM array task 2 before submitting the checkpoint job array.
 | `plot_sfq_clustering.py` | Fig. 15 | ξ₀ for star-forming and quenched subsamples |
 | `measure_lightcone_clustering.py` | Fig. 16 | Lightcone mock clustering |
 | `plot_lss_clustering.py` | Fig. 17 | LSS sample ξ₀ and ξ₂: data, lightcone mock, cut-sky mock |
+| `plot_cigale_bin_clustering.py` | — | s²ξ₀(s): data (points+jackknife errors) vs mock (lines) for all 19 KP CIGALE stellar mass × redshift bin cells; 3×2 panel layout |
+| `plot_cigale_bin_wp.py` | — | w(r_p): data (points+jackknife errors) vs mock (lines) for all 19 KP CIGALE cells; 3×2 layout; per-bin π_max from KP Table I; log-log axes |
+| `compute_cigale_stats.py` | — | Bias from ξ₀(s) via Kaiser monopole model, median halo masses and satellite fractions for all 19 KP CIGALE cells; outputs LaTeX table |
+| `compute_cigale_stats_wp.py` | — | Bias from w(r_p) via Abel transform of ξ_lin(r); b² = w(r_p)/w_lin(r_p) fitted over 2–20 Mpc/h; same halo properties and LaTeX output as compute_cigale_stats.py |
 
 ## Typical workflow
 
