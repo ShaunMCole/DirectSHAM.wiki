@@ -82,6 +82,7 @@ are compared on the same axes using the `--cutsky` flag.
 | Luminosity threshold | `6thOct/clustering/data/` | `model_dir/clustering/` | `lightcone_dir/clustering/` |
 | Stellar mass / SF/Q | `6thOct/clustering/data/` | `model_dir/clustering/` | — |
 | LSS large-scale | `lightcone_dir/clustering/lss/data/` | `model_dir/clustering/lss/mock_cutsky/` | `lightcone_dir/clustering/lss/mock/` |
+| CIGALE KP bins w(r_p) | `6thOct/clustering/data/Mcig*/rppi/` | `model_dir/clustering/Mcig*/rppi/` | — |
 
 Clustering results are saved as `.npy` files and can be reloaded with:
 ```python
