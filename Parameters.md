@@ -23,7 +23,7 @@ FlatLambdaCDM(H0=100, Om0=0.3089)   # Planck 2015
 | σ_{v,1} | `--sig_lgv_slope` | 0.30 | Gradient of scatter with log₁₀(Vpeak) |
 | log₁₀(V_piv) | `--lgv_pivot` | 2.6 | Pivot point (km/s, log scale) |
 | σ_col | `--f_colour` | 0.0 | Scatter in log(Mpeak_Scale) before FracZpeak; dilutes colour–assembly bias |
-| α_v | `--alpha` | 0.0 | Correlates Vpeak scatter with assembly history rank |
+| α_v | `--alpha` | 0.02 | Correlates Vpeak scatter with assembly history rank (luminosity-dependent suppression) |
 | obs_seed | `--obs_seed` | 0 | Observer position seed (0 = box centre) |
 | min_Vpeak | — | 70 km/s | Minimum subhalo Vpeak; sets minimum redshift of mock |
 | N_neigh_vpeak | — | 1000 | Neighbours for FracZpeak estimate |
@@ -73,25 +73,33 @@ diluted, reducing the strength of the colour–assembly bias connection.
 galaxies; would bring blue clustering into better agreement with data at
 faint luminosities.
 
-### α_v — correlated scatter
+### α_v — luminosity-dependent assembly-history scatter
 
-Rather than drawing the Vpeak scatter ε independently, α_v introduces a
-correlation with assembly history:
+α_v introduces a correlation between the Vpeak scatter and assembly history,
+with an amplitude that decreases toward brighter (higher σ_v) samples:
 
-ε = σ_v [ α_v · x_col,proxy + √(1 − α_v²) · η ], η ~ N(0,1)
-x_col,proxy = √3 · (1 − 2 f_col,proxy) (zero mean, unit variance)
+ε = α_v · σ_min / max(σ_v, σ_min) · x_col,proxy + σ_v · η,   η ~ N(0,1)
+x_col,proxy = √3 · (1 − 2 f_col,proxy)   (zero mean, unit variance)
+σ_min = 0.035   (hardwired; median σ_v of the Mr < −17.5 sample)
 
+α_v is the maximum boost in log₁₀(Vpeak), attained at the faint end where
+σ_v ≤ σ_min. At the bright end (large σ_v) the boost is suppressed by the
+factor σ_min/σ_v. Early-forming haloes (small f_col,proxy, large Mpeak_Scale)
+receive a positive boost and are preferentially matched to brighter galaxies.
 
+Effective boost by sample (α_v=0.02, σ_min=0.035):
 
-When α_v > 0, early-forming haloes (small f_col,proxy) receive a positive
-boost to their scattered Ṽ_peak and are preferentially matched to brighter
-galaxies. This increases the overall clustering amplitude of all
-luminosity-selected samples without altering the luminosity distribution.
+| Mr cut | median σ_v | effective boost |
+|--------|-----------|----------------|
+| −21.5  | 0.230     | 0.003          |
+| −20.5  | 0.139     | 0.005          |
+| −19.5  | 0.088     | 0.008          |
+| −18.5  | 0.057     | 0.012          |
+| −17.5  | 0.035     | 0.020          |
 
-**Current value:** α_v = 0.0.
-**Motivation for exploring:** residual deficit in clustering amplitude of the
-two faintest luminosity-threshold samples (Mr < −18.5, −17.5) that cannot be
-fixed by adjusting σ_v alone.
+**Current value:** α_v = 0.02, σ_min = 0.035 (hardwired in MockCode.py).
+**Result:** Mr < −21.5 and −20.5 essentially unchanged; Mr < −18.5 and −17.5
+well matched to data at s = 1–10 Mpc/h. Tuning complete (Nov 14 2026).
 
 ### Interaction between α_v and σ_col
 
