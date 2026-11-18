@@ -7,18 +7,21 @@ e-correction from Moore et al. (2026), which removes the mean evolution of
 the luminosity function. A lower redshift limit z = 0.02 avoids the regime
 where the Uchuu completeness limit (V_peak > 70 km/s) becomes relevant.
 
+**Note:** halo mass and f_sat values below are from the 16thNov/al0.02 model
+and should be updated by rerunning `compute_bias.py` once Fig 12 is finalised.
+
 | Mr cut | zmin | zmax | Median z | Median log Mvir (h⁻¹M☉) | f_sat |
 |--------|------|------|----------|--------------------------|-------|
-| −22.0  | 0.02 | 0.50 | 0.384 | 13.35 | 0.127 |
-| −21.5  | 0.02 | 0.42 | 0.328 | 12.96 | 0.164 |
-| −21.0  | 0.02 | 0.34 | 0.265 | 12.61 | 0.193 |
-| −20.5  | 0.02 | 0.28 | 0.220 | 12.32 | 0.212 |
-| −20.0  | 0.02 | 0.23 | 0.182 | 12.08 | 0.225 |
-| −19.5  | 0.02 | 0.19 | 0.150 | 11.89 | 0.235 |
-| −19.0  | 0.02 | 0.15 | 0.119 | 11.73 | 0.245 |
-| −18.5  | 0.02 | 0.12 | 0.093 | 11.59 | 0.251 |
-| −18.0  | 0.02 | 0.10 | 0.079 | 11.46 | 0.256 |
-| −17.5  | 0.02 | 0.08 | 0.064 | 11.35 | 0.260 |
+| −22.0  | 0.02 | 0.50 | 0.384 | — | — |
+| −21.5  | 0.02 | 0.42 | 0.328 | — | — |
+| −21.0  | 0.02 | 0.34 | 0.265 | — | — |
+| −20.5  | 0.02 | 0.28 | 0.220 | — | — |
+| −20.0  | 0.02 | 0.23 | 0.182 | — | — |
+| −19.5  | 0.02 | 0.19 | 0.150 | — | — |
+| −19.0  | 0.02 | 0.15 | 0.119 | — | — |
+| −18.5  | 0.02 | 0.12 | 0.093 | — | — |
+| −18.0  | 0.02 | 0.10 | 0.079 | — | — |
+| −17.5  | 0.02 | 0.08 | 0.064 | — | — |
 
 Halo mass and satellite fraction are from the mock catalogues.
 
@@ -97,7 +100,6 @@ reasonable purity.
 Defined by Ashley Ross for BAO-scale clustering validation:
 
 Mr_LSS − 5 log h < −20.7, 0.1 ≤ z ≤ 0.3
-
 
 No K-correction or e-correction is applied. The distance modulus uses the
 DESI tabulated cosmology (`LSS.tabulated_cosmo.TabulatedDESI`), which returns

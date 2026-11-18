@@ -33,8 +33,14 @@ FlatLambdaCDM(H0=100, Om0=0.3089)   # Planck 2015
 
 Model directory naming convention:
 
-N_neigh_lum{N_neigh_lum}/seed{obs_seed:03d}sig_lgv{ref:.2f}{slope:.2f}_fc{f_colour:.2f}_al{alpha:.2f}/
+```
+N_neigh_lum{N_neigh_lum}/seed{obs_seed:03d}_sig_lgv{ref:.2f}_{slope:.2f}_fc{f_colour:.2f}_al{alpha:.2f}/
+```
 
+Current best-fit model directory:
+```
+N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02/
+```
 
 ## Scatter parametrisation
 
@@ -42,7 +48,6 @@ Vpeak scatter is luminosity-dependent. Each subhalo is assigned a scattered
 velocity:
 
 log₁₀ Ṽ_peak = log₁₀ V_peak + ε
-
 
 where the scatter amplitude varies linearly with log₁₀ V_peak:
 
@@ -150,4 +155,3 @@ Jackknife diagonal covariance, s = 5–50 Mpc/h.
 Key finding: mock systematically underclusters blue/star-forming galaxies at
 all luminosities. Red galaxies are well fit at the faint end. The discrepancy
 is the motivation for exploring non-zero σ_col and α_v.
-

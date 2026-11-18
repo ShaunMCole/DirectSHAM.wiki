@@ -13,29 +13,31 @@ The method is described in **Cole et al. (2026, MNRAS submitted)**.
 | [[Samples]] | Luminosity, colour, stellar mass and LSS sample definitions |
 | [[Figures]] | Script-to-figure mapping for the paper |
 | [[BGS-FAINT]] | Plans for extending the method to the BGS-FAINT survey |
-| [[Tuning]] | Plans for tuning the model to improve the clustering|
+| [[Tuning]] | Plans for tuning the model to improve the clustering |
 
 ## Quick start
 
 ```bash
 # On NERSC Perlmutter — set up environment
 source /global/common/software/desi/users/adematti/cosmodesi_environment.sh main
-export PYTHONPATH=:$SCRATCH/LSS/py:$HOME/ShaunColeDESI:$PYTHONPATH
+export PYTHONPATH=:$SCRATCH/LSS/py:$HOME/DirectSHAM/pipeline:$PYTHONPATH
 
-# Interactive compute node (always request 512 GB)
+# Interactive compute node (request 400 GB — sufficient and easier to schedule than 512 GB)
 salloc --nodes=1 --qos=interactive --constraint=cpu --account=desi \
-       --mem=512GB --time=04:00:00
+       --mem=400GB --time=04:00:00
 ```
 
 Data lives under:
 
-/global/cfs/cdirs/desi/users/smcole/DirectSHAM/6thOct/
-
+```
+/global/cfs/cdirs/desi/users/smcole/DirectSHAM/16thNov/
+```
 
 Current best-fit model:
 
-N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.00/
-
+```
+N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02/
+```
 
 ## Status
 

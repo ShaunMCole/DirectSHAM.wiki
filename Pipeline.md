@@ -4,21 +4,20 @@
 
 All work runs on NERSC Perlmutter. Login nodes are sufficient for most steps;
 compute nodes are required for `make_checkpoint.py`, `make_checkpoint_snap.py`
-and all clustering scripts. **Always request 512 GB** — 128 GB causes OOM
-failures on large random files (50M rows).
+and all clustering scripts. **Always request 400 GB** — 128 GB causes OOM
+failures on large random files (50M rows); 400 GB is sufficient and easier
+to schedule than 512 GB.
 
 **Always run scripts from `~/DirectSHAM/pipeline/`** — a `data/` symlink there points to the K-correction files. Running from the parent directory will fail with a `FileNotFoundError` on the K-correction data.
-
-All work runs on NERSC Perlmutter.
 
 ```bash
 # Set up the DESI software environment
 source /global/common/software/desi/users/adematti/cosmodesi_environment.sh main
-export PYTHONPATH=:$SCRATCH/LSS/py:$HOME/ShaunColeDESI:$PYTHONPATH
+export PYTHONPATH=:$SCRATCH/LSS/py:$HOME/DirectSHAM/pipeline:$PYTHONPATH
 
 # Allocate an interactive compute node (max 4 hr on interactive QOS)
 salloc --nodes=1 --qos=interactive --constraint=cpu --account=desi \
-       --mem=512GB --time=04:00:00
+       --mem=400GB --time=04:00:00
 ```
 
 Git workflow:
@@ -51,15 +50,16 @@ with fits.open('$1') as h:
 
 | Item | Path |
 |------|------|
-| BGS DR2 data | `$DATA_DIR/6thOct/BGS_BRIGHT_6thOct.fits` |
-| BGS augmented (with M*) | `$DATA_DIR/6thOct/BGS_BRIGHT_6thOct_augmented.fits` |
-| Fordata randoms | `$DATA_DIR/6thOct/rancat_fordata_{N,S,NGC,SGC}.fits` |
-| Formock randoms | `$DATA_DIR/6thOct/rancat_formock_{N,S,NGC,SGC}.fits` |
-| Mock catalogues | `$DATA_DIR/6thOct/N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.00/mock_{N,S,NGC,SGC}.fits` |
-| Lightcone catalogues | `$DATA_DIR/6thOct/lightcone_sig_lgv0.18_0.30_fc0.00_al0.00/mock_lightcone_{N,S,NGC,SGC}.fits` |
-| Lightcone checkpoints | `$DATA_DIR/6thOct/lightcone_sig_lgv0.18_0.30_fc0.00_al0.00/subhalos_{N,S}_snap{40,41,43,45,47,50}.fits` |
-| Clustering output (cut-sky) | `$DATA_DIR/6thOct/.../clustering/` |
-| Clustering output (lightcone) | `$DATA_DIR/6thOct/lightcone_.../clustering/` |
+| BGS DR2 data | `$DATA_DIR/16thNov/BGS_BRIGHT_16thNov.fits` |
+| BGS augmented (with M*) | `$DATA_DIR/16thNov/BGS_BRIGHT_16thNov_augmented.fits` |
+| Fordata randoms | `$DATA_DIR/16thNov/rancat_fordata_{N,S,NGC,SGC}.fits` |
+| Formock randoms | `$DATA_DIR/16thNov/rancat_formock_{N,S,NGC,SGC}.fits` |
+| Mock catalogues | `$DATA_DIR/16thNov/N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02/mock_{N,S,NGC,SGC}.fits` |
+| Lightcone catalogues | `$DATA_DIR/16thNov/lightcone_sig_lgv0.18_0.30_fc0.00_al0.02/mock_lightcone_{N,S,NGC,SGC}.fits` |
+| Lightcone checkpoints | `$DATA_DIR/16thNov/lightcone_sig_lgv0.18_0.30_fc0.00_al0.02/subhalos_{N,S}_snap{40,41,43,45,47,50}.fits` |
+| Data clustering | `$DATA_DIR/16thNov/clustering/data/` |
+| Mock clustering (cut-sky) | `$DATA_DIR/16thNov/N_neigh_lum50/.../clustering/` |
+| Mock clustering (lightcone) | `$DATA_DIR/16thNov/lightcone_.../clustering/` |
 | LSS clustering output | `...clustering/lss/{data,mock,mock_cutsky}/smu/` |
 | CIGALE VAC (v2.0) | `/global/cfs/cdirs/desi/science/gqp/y3gqp/v2.0/st_mass_MS_cigale/BGS_BRIGHT-loa-LSSv2.1-cigale-v1.0.fits` |
 | FSF VAC | `/global/cfs/cdirs/desicollab/science/gqp/y3gqp/v1.0/parent/BGS_ANY-y3gqp-parent-fsf-v1.0.fits` |
@@ -107,19 +107,16 @@ Onion-shell lightcone from six Uchuu snapshots. Observer always at box centre
 | `make_checkpoint_snap.py` | compute | As `make_checkpoint.py` but takes `--snapshot`; writes to lightcone model directory. Run once per snapshot (~30–60 min each) |
 | `make_mock_snap.py` | login | As `make_mock.py` but reads from lightcone checkpoint; writes full-redshift-range shell mock per snapshot |
 | `make_lightcone.py` | login | Reads all six shell mocks, applies real-space redshift cuts, vstacks, splits into NGC/SGC, writes final lightcone catalogues |
-| `slurm_lightcone_checkpoint.sh` | SLURM | Job array (tasks 0–5) running `make_checkpoint_snap.py` for all six snapshots in parallel |
-| `slurm_lightcone_mock.sh` | SLURM | Job array (tasks 0–11) running `make_mock_snap.py` for all six snapshots × two regions |
 
 **Snap45 shortcut:** the cut-sky checkpoint for snapshot 45 can be symlinked
 into the lightcone directory rather than rerunning:
 ```bash
-LC=data/6thOct/lightcone_sig_lgv0.18_0.30_fc0.00_al0.00
-CS=data/6thOct/N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.00
+LC=data/16thNov/lightcone_sig_lgv0.18_0.30_fc0.00_al0.02
+CS=data/16thNov/N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02
 mkdir -p $LC
 ln -s $PWD/$CS/subhalos_N_70.0_N_neigh_vpeak1000.fits $LC/subhalos_N_snap45.fits
 ln -s $PWD/$CS/subhalos_S_70.0_N_neigh_vpeak1000.fits $LC/subhalos_S_snap45.fits
 ```
-Then cancel SLURM array task 2 before submitting the checkpoint job array.
 
 ### Stellar mass and SFR augmentation
 
@@ -128,86 +125,102 @@ Then cancel SLURM array task 2 before submitting the checkpoint job array.
 | `add_stellar_masses.py` | login | Matches CIGALE and FSF VACs to a catalogue via TARGETID; fills unmatched objects with donor-based stellar masses; writes `*_augmented.fits` |
 | `vacmatching.py` | — | Library of donor-matching functions used by `add_stellar_masses.py` |
 | `propagate_stellar_masses.py` | login | Propagates M*, SFR and flags from master augmented BGS catalogue to mocks, randoms and NGC/SGC subsets via TARGETID join |
-| `inspect_stellar_masses.py` | login | Diagnostic plots for stellar mass augmentation: CIGALE vs FSF M*, Mr vs M*, colour vs sSFR. **Paper: Fig. 12** |
-| `plot_nz_mstar.py` | login | Comoving number density n(z) for Mr and M* threshold samples; used to choose M* cuts matched to Mr samples. **Paper: Fig. 13** |
+| `propagate_stellar_masses.sh` | compute | Drives `propagate_stellar_masses.py` for all 8 files in correct order; 400GB |
+| `inspect_stellar_masses.py` | login | Diagnostic plots for stellar mass augmentation: CIGALE vs FSF M*, Mr vs M*, colour vs sSFR. **Paper: Fig. 13** |
+| `plot_nz_mstar.py` | login | Comoving number density n(z) for Mr and M* threshold samples. **Paper: Fig. 14** |
 | `confusion_matrix_sfq.py` | login | Confusion matrix between SF/Q (CIGALE sSFR) and red/blue (colour) classifications in stellar mass bins |
 | `plot_mstar_ssfr.py` | login | M* vs sSFR hexbin plots with SF/Q cut overlaid |
 | `plot_cigale_chi2.py` | login | CHI2 distribution diagnostic for CIGALE incompleteness |
 
 ### Clustering measurement
 
+**Critical rule:** randoms MUST receive identical selection cuts to data and
+mock — ALL cuts: redshift, magnitude, colour, stellar mass, SF/passive.
+Randoms are clones of real galaxies carrying all the same columns; applying
+different cuts gives wrong dN/dz and biased clustering.
+
 | Script | Node | Description |
 |--------|------|-------------|
-| `measure_clustering.py` | compute | Data clustering: magnitude/colour/redshift cuts, PIP inverse-bitwise weights, njack=60 |
+| `measure_clustering.py` | compute | Data clustering: magnitude/redshift cuts, PIP inverse-bitwise weights, njack=60 |
 | `measure_mock_clustering.py` | compute | Mock clustering: unit weights, Zobs positions, njack=0 |
-| `measure_mock_clustering_colour.py` | compute | Red/blue colour-split mock clustering |
-| `measure_clustering_mstar.py` | compute | Data and mock clustering for Mr/CIGALE/FSF stellar mass threshold samples; `--sfq {sf,passive}` applies log(sSFR)=-11 cut |
-| `run_sfq_clustering.sh` | compute | Drives all 20 SF/passive clustering runs (5 samples × 2 splits × data+mock) |
-| `measure_lss_clustering.py` | compute | LSS large-scale sample clustering (Mr_LSS - 5log h < -20.7, 0.1 < z < 0.3; custom bins to 150 Mpc/h). `--cutsky` for cut-sky mock |
-| `measure_lightcone_clustering.py` | compute | Clustering for the lightcone mock |
-| `measure_wp_cigale_bins.py` | compute | w(r_p) for all 19 KP CIGALE stellar mass × redshift bins; loops over KP Table I bins, reuses catalogues from multipole run, passes custom .npz edges to xirunpc.py for per-bin π_max (20 or 40 Mpc/h); r_p: 25 log bins 0.1–50 Mpc/h |
-| `plot_cigale_bin_clustering.py` | — | s²ξ₀(s): data (points+jackknife errors) vs mock (lines) for all 19 KP CIGALE stellar mass × redshift bin cells; 3×2 panel layout, one panel per redshift bin |
-| `plot_cigale_bin_wp.py` | — | w(r_p): data (points+jackknife errors) vs mock (lines) for all 19 KP CIGALE cells; 3×2 layout; per-bin π_max from KP Table I; log-log axes |
-| `measure_wp_cigale_bins.py` | compute | w(r_p) for all 19 KP CIGALE stellar mass × redshift bins; loops over KP Table I bins, reuses catalogues from multipole run; custom .npz edges for per-bin π_max (20 or 40 Mpc/h); r_p: 25 log bins 0.1–50 Mpc/h; skips bins whose GCcomb .npy already exists |
+| `measure_mock_clustering_colour.py` | compute | Red/blue colour-split mock clustering; colour cut applied to both mock and randoms |
+| `measure_clustering_mstar.py` | compute | Data and mock clustering for Mr/CIGALE/FSF stellar mass threshold samples; `--sfq {sf,passive}` applies log(sSFR)=-11 cut to galaxies AND randoms |
+| `measure_wp_cigale_bins.py` | compute | w(r_p) for all 19 KP CIGALE stellar mass × redshift bins; uses LOGM (CIGALE) column; per-bin π_max (20 or 40 Mpc/h) |
+| `measure_lss_clustering.py` | compute | LSS large-scale sample clustering (Mr_LSS - 5log h < -20.7, 0.1 < z < 0.3). `--cutsky` for cut-sky mock |
 
 ### Visualisation (paper figures)
 
 | Script | Paper figure | Description |
 |--------|-------------|-------------|
-| `compare_clustering_vpeak_scatter.py` | Fig. 8 | ξ₀ and ξ₂ for five constant-σ_v models vs data |
-| `S5PanelClustering2.py` | Fig. 9 | Tuned luminosity-dependent scatter model (σ_{v,0}=0.18, σ_{v,1}=0.30) |
-| `compare_clustering_colour.py` | Fig. 10 | Red/blue ξ₀ and ξ₂ across five luminosity bins |
-| `plot_linear_bias.py` | Fig. 11 | Linear bias b vs Mr threshold for full, red and blue samples |
-| `inspect_stellar_masses.py` | Fig. 12 | CIGALE vs FSF stellar mass comparison |
-| `plot_nz_mstar.py` | Fig. 13 | n(z) for Mr and M* threshold samples |
-| `compare_clustering_mstar.py` | Fig. 14 | ξ₀ and ξ₂ for CIGALE and FSF stellar mass threshold samples |
-| `plot_sfq_clustering.py` | Fig. 15 | ξ₀ for star-forming and quenched subsamples |
-| `measure_lightcone_clustering.py` | Fig. 16 | Lightcone mock clustering |
-| `plot_lss_clustering.py` | Fig. 17 | LSS sample ξ₀ and ξ₂: data, lightcone mock, cut-sky mock |
-| `plot_cigale_bin_clustering.py` | — | s²ξ₀(s): data (points+jackknife errors) vs mock (lines) for all 19 KP CIGALE stellar mass × redshift bin cells; 3×2 panel layout |
-| `plot_cigale_bin_wp.py` | — | w(r_p): data (points+jackknife errors) vs mock (lines) for all 19 KP CIGALE cells; 3×2 layout; per-bin π_max from KP Table I; log-log axes |
-| `compute_cigale_stats.py` | — | Bias from ξ₀(s) via Kaiser monopole model, median halo masses and satellite fractions for all 19 KP CIGALE cells; outputs LaTeX table |
-| `compute_cigale_stats_wp.py` | — | Bias from w(r_p) via Abel transform of ξ_lin(r); b² = w(r_p)/w_lin(r_p) fitted over 2–20 Mpc/h; same halo properties and LaTeX output as compute_cigale_stats.py |
+| `S5PanelClustering1.py` | Fig. 8 | ξ₀ and ξ₂ for four constant-σ_v models vs data, five luminosity bins; bright bins from OldDirectSHAM, faint bins from 6thOct/al0.00 |
+| `S5PanelClustering2.py` | Fig. 9 | ξ₀ and ξ₂ for tuned luminosity-dependent scatter model (σ_{v,0}=0.18, σ_{v,1}=0.30, α_v=0.02); default reads from 16thNov/al0.02 |
+| `compute_hod.py` | Fig. 10 | Mean halo occupation distribution ⟨N⟩ vs Mhost for each Mr threshold sample |
+| `S5PanelColourClustering2.py` | Fig. 11 | Red/blue ξ₀ and ξ₂ for data and mock across five luminosity bins |
+| `compute_bias.py` | Fig. 12 | Linear bias b vs Mr threshold for full, red and blue samples; colour split uses `0.21 - 0.03*Mr` |
+| `inspect_stellar_masses.py` | Fig. 13 | CIGALE vs FSF stellar mass comparison |
+| `plot_nz_mstar.py` | Fig. 14 | n(z) for Mr and M* threshold samples |
+| `compare_clustering_mstar.py` | Fig. 15 | ξ₀ and ξ₂ for CIGALE and FSF stellar mass threshold samples |
+| `compare_clustering_sfq.py` | Fig. 16 | ξ₀ and ξ₂ for star-forming and quenched subsamples |
+| `S5PanelClustering2.py` (lightcone) | Fig. 17 | Lightcone mock ξ₀ and ξ₂ vs data |
+| `plot_lss_clustering.py` | Fig. 18 | LSS sample ξ₀ and ξ₂: data, lightcone mock, cut-sky mock |
+| `compare_clustering.py` | — | Single-panel diagnostic: takes explicit .npy file paths; general-purpose |
+| `compare_clustering_faint.py` | — | Five-panel diagnostic for faint samples (Mr<-19.5 to -17.5); uses `DATA_DATE_DIR` and `make_paths()` |
+| `compare_clustering_colour_faint.py` | — | As above but red/blue colour split |
+| `compare_clustering_colour.py` | — | Flexible CLI-driven red/blue clustering comparison for bright samples |
+| `plot_cigale_bin_clustering.py` | — | s²ξ₀(s): data vs mock for all 19 KP CIGALE bins; 3×2 panel layout |
+| `plot_cigale_bin_wp.py` | — | w(r_p): data vs mock with b²w_lin overlay for all 19 KP CIGALE bins; 3×2 layout |
+| `compute_cigale_stats.py` | — | Bias from ξ₀(s), median halo masses and satellite fractions for all 19 KP CIGALE bins; LaTeX table |
+| `compute_cigale_stats_wp.py` | — | Bias from w(r_p) via Abel transform; b² fitted over 2–20 Mpc/h; LaTeX table |
+| `compare_lss_selections.py` | — | Diagnostic: compares LSS no-kcorr vs pipeline absolute-magnitude sample definitions |
+| `check_halo_completeness.py` | — | Diagnostic: checks parent-satellite self-containment of Uchuu halo files |
+
+### Orchestration
+
+| Script | Node | Description |
+|--------|------|-------------|
+| `run_pipeline.sh` | compute | Checkpoint, mock construction, splitting and clustering for a single model |
+| `run_all_clustering.sh` | compute | Luminosity-threshold clustering for all 5 standard Mr samples (data + mock) |
+| `run_mstar_clustering.sh` | compute | Stellar mass threshold clustering for all 5 CIGALE and FSF samples (data + mock); 400GB |
+| `run_sfq_clustering.sh` | compute | All 20 SF/passive clustering runs (5 samples × 2 splits × data+mock); 400GB |
+| `run_cigale_clustering.sh` | compute | All 38 KP CIGALE bin clustering runs (19 bins × data+mock); 400GB |
+| `run_sig_lgv_scan.sh` | compute | **Historical only** — constant-σ_v models for Fig 8; old single-parameter API, not compatible with current pipeline |
 
 ## Typical workflow
 
 ```bash
 cd ~/DirectSHAM
-REF=0.18; SLOPE=0.30; FC=0.00; AL=0.00; SEED=0
+REF=0.18; SLOPE=0.30; FC=0.00; AL=0.02; SEED=0
 
 # 1. Build the random catalogue (login node, once per data release)
 python pipeline/make_random.py
 
 # 2. Build the subhalo checkpoint (compute node, ~1 hr)
 python pipeline/make_checkpoint.py --reg NS --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE
+    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
 
 # 3. Run SHAM to produce mock (login node)
 python pipeline/make_mock.py --reg N --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE
+    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
 python pipeline/make_mock.py --reg S --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE
+    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
 
 # 4. Split into NGC/SGC
 python pipeline/split_ngcsgc.py --sig_lgv_ref $REF --sig_lgv_slope $SLOPE
 
 # 5. Measure luminosity clustering (compute node)
-bash pipeline/run_all_clustering.sh
+bash pipeline/run_all_clustering.sh --alpha $AL
 
 # 6. Add stellar masses (login node, once per data release)
 python pipeline/add_stellar_masses.py \
-    --cat data/6thOct/BGS_BRIGHT_6thOct.fits \
-    --cat_out data/6thOct/BGS_BRIGHT_6thOct_augmented.fits
+    --cat data/16thNov/BGS_BRIGHT_16thNov.fits \
+    --cat_out data/16thNov/BGS_BRIGHT_16thNov_augmented.fits
 
-# 7. Propagate to all files
-python pipeline/propagate_stellar_masses.py --master data/6thOct/BGS_BRIGHT_6thOct_augmented.fits \
-    --files data/6thOct/BGS_BRIGHT_6thOct_NGC.fits data/6thOct/BGS_BRIGHT_6thOct_SGC.fits \
-            data/6thOct/rancat_fordata_NGC.fits data/6thOct/rancat_fordata_SGC.fits \
-            data/6thOct/rancat_formock_NGC.fits data/6thOct/rancat_formock_SGC.fits \
-            $MODEL/mock_NGC.fits $MODEL/mock_SGC.fits
+# 7. Propagate to all files (compute node, 400GB)
+bash pipeline/propagate_stellar_masses.sh
 
 # 8. Measure stellar mass and SF/Q clustering (compute node)
 bash pipeline/run_sfq_clustering.sh
+bash pipeline/run_cigale_clustering.sh
 
 # 9. Measure LSS clustering (compute node)
 python pipeline/measure_lss_clustering.py --mode data
