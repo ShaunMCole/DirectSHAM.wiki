@@ -194,7 +194,7 @@ REF=0.18; SLOPE=0.30; FC=0.00; AL=0.02; SEED=0
 # 1. Build the random catalogue (login node, once per data release)
 python pipeline/make_random.py
 
-# 2. Build the subhalo checkpoint (compute node, ~1 hr)
+# 2. Build the subhalo checkpoint (compute node, ~20 min)
 python pipeline/make_checkpoint.py --reg NS --obs_seed $SEED \
     --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
 
