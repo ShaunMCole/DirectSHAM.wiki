@@ -55,7 +55,7 @@ with fits.open('$1') as h:
 | Fordata randoms | `$DATA_DIR/16thNov/rancat_fordata_{N,S,NGC,SGC}.fits` |
 | Formock randoms | `$DATA_DIR/16thNov/rancat_formock_{N,S,NGC,SGC}.fits` |
 | Mock catalogues | `$DATA_DIR/16thNov/N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02/mock_{N,S,NGC,SGC}.fits` |
-| Lightcone catalogues | `$DATA_DIR/16thNov/lightcone_sig_lgv0.18_0.30_fc0.00_al0.02/mock_lightcone_{N,S,NGC,SGC}.fits` |
+| Lightcone catalogues | `$DATA_DIR/16thNov/lightcone_sig_lgv0.18_0.30_fc0.00_al0.02/mock_lightcone_{N,S,NGC,SGC}.fits` (to be built; CWR version under `6thOct/lightcone_sig_lgv0.18_0.30_fc0.00_al0.00/`) |
 | Lightcone checkpoints | `$DATA_DIR/16thNov/lightcone_sig_lgv0.18_0.30_fc0.00_al0.02/subhalos_{N,S}_snap{40,41,43,45,47,50}.fits` |
 | Data clustering | `$DATA_DIR/16thNov/clustering/data/` |
 | Mock clustering (cut-sky) | `$DATA_DIR/16thNov/N_neigh_lum50/.../clustering/` |

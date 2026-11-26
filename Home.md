@@ -12,7 +12,7 @@ The method is described in **Cole et al. (2026, MNRAS submitted)**.
 | [[Parameters]] | Scatter parametrisation, model parameters, current best-fit values |
 | [[Samples]] | Luminosity, colour, stellar mass and LSS sample definitions |
 | [[Figures]] | Script-to-figure mapping for the paper |
-| [[BGS-FAINT]] | Plans for extending the method to the BGS-FAINT survey |
+| [[BGS-FAINT]] | Plans for extending the method to the BGS-FAINT survey *(not yet written)* |
 | [[Tuning]] | Plans for tuning the model to improve the clustering |
 
 ## Quick start
@@ -41,7 +41,11 @@ N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02/
 
 ## Status
 
-- Cut-sky mocks: complete
-- Lightcone mocks: complete (6 snapshots, z=0.00–0.50)
-- Clustering validation: complete (luminosity, colour, stellar mass, LSS samples)
+- Cut-sky mocks: complete — 16thNov catalogue (z ≤ 0.60), fiducial model α_v = 0.02
+- Lightcone mocks: complete for the CWR model (6thOct, α_v = 0.00; 6 snapshots,
+  z = 0.00–0.50); **rebuild for 16thNov/al0.02 pending**
+- Clustering validation: complete for the CWR model (luminosity, colour, stellar
+  mass, LSS samples); being regenerated for 16thNov/al0.02
 - Paper: submitted for DESI Collaboration Wide Review (CWR), November 2026
+- Paper figures on 16thNov/al0.02: Fig. 12 updated; Figs 10, 16, 17, 18 still to
+  regenerate (see [[Figures]])

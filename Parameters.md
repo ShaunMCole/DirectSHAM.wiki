@@ -118,9 +118,11 @@ A plausible tuning strategy:
 2. Adjust σ_col if the red–blue clustering difference is then over- or
    under-predicted
 
-## χ²/dof summary (current best-fit model)
+## χ²/dof summary (CWR model: 6thOct, α_v = 0.00)
 
-Jackknife diagonal covariance, s = 5–50 Mpc/h.
+Jackknife diagonal covariance, s = 5–50 Mpc/h. These values are for the model
+submitted for CWR (`6thOct/.../seed000_sig_lgv0.18_0.30_fc0.00_al0.00/`) and
+have **not yet been recomputed** for the current 16thNov/al0.02 fiducial.
 
 ### Luminosity threshold samples
 
@@ -154,4 +156,4 @@ Jackknife diagonal covariance, s = 5–50 Mpc/h.
 
 Key finding: mock systematically underclusters blue/star-forming galaxies at
 all luminosities. Red galaxies are well fit at the faint end. The discrepancy
-is the motivation for exploring non-zero σ_col and α_v.
+motivated the non-zero α_v now adopted and the planned σ_col tuning.
