@@ -83,7 +83,7 @@ where `$DATA_DIR = /global/cfs/cdirs/desi/users/smcole/DirectSHAM/`.
 | Script | Node | Description |
 |--------|------|-------------|
 | `make_random.py` | login | Constructs the fordata random catalogue using the Cole (2011) clone method with ±Δz=0.03 window and Metropolis–Hastings boundary correction |
-| `make_checkpoint.py` | compute | Reads Uchuu subhaloes in parallel, computes cosmological and redshift-space redshifts, applies Vpeak scatter, masks to survey footprint, writes checkpoint. Distance-dependent Vpeak threshold trims subhalos that cannot be matched at any redshift: original cubic polynomial below 1300 Mpc/h; piecewise quadratic extension above (steeper, continuous in value and slope at join). |
+| `make_checkpoint.py` | compute | Reads Uchuu subhaloes in parallel, computes cosmological and redshift-space redshifts, applies Vpeak scatter, masks to survey footprint, writes checkpoint. Distance-dependent Vpeak threshold trims subhalos that cannot be matched at any redshift: original cubic polynomial below 1300 Mpc/h; piecewise quadratic extension above (steeper, continuous in value and slope at join). FracZpeak is computed twice: once on the pre-scatter Vpeak ordering (used in the alpha scatter term) and once on the post-scatter ordering (stored in the checkpoint for colour matching in make_mock), ensuring the colour distribution is independent of alpha. |
 | `make_mock.py` | login | Runs shell-by-shell SHAM to match subhaloes to random catalogue galaxies; optionally applies two-parameter colour matching via assembly history |
 | `split_ngcsgc.py` | login | Splits mock, data and random catalogues into NGC/SGC by galactic latitude; updates FSKY metadata correctly for each cap |
 | `inspect_mocks.py` | login | Diagnostic plots comparing mock and data distributions (sky, redshift, photometric, halo properties) |
@@ -194,7 +194,7 @@ REF=0.18; SLOPE=0.30; FC=0.00; AL=0.02; SEED=0
 # 1. Build the random catalogue (login node, once per data release)
 python pipeline/make_random.py
 
-# 2. Build the subhalo checkpoint (compute node, ~20 min)
+# 2. Build the subhalo checkpoint (compute node, ~33 min)
 python pipeline/make_checkpoint.py --reg NS --obs_seed $SEED \
     --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
 
