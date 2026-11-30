@@ -27,6 +27,8 @@ git add pipeline/
 git commit -m "message"
 git push
 ```
+Patches prepared elsewhere (`git diff > file.patch`) are applied with
+`git apply --check file.patch && git apply file.patch` from the repo root.
 
 Useful bash functions (add to `~/.bashrc`):
 ```bash
@@ -54,9 +56,9 @@ with fits.open('$1') as h:
 | BGS augmented (with M*) | `$DATA_DIR/16thNov/BGS_BRIGHT_16thNov_augmented.fits` |
 | Fordata randoms | `$DATA_DIR/16thNov/rancat_fordata_{N,S,NGC,SGC}.fits` |
 | Formock randoms | `$DATA_DIR/16thNov/rancat_formock_{N,S,NGC,SGC}.fits` |
-| Mock catalogues | `$DATA_DIR/16thNov/N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02/mock_{N,S,NGC,SGC}.fits` |
-| Lightcone catalogues | `$DATA_DIR/16thNov/lightcone_sig_lgv0.18_0.30_fc0.00_al0.02/mock_lightcone_{N,S,NGC,SGC}.fits` (to be built; CWR version under `6thOct/lightcone_sig_lgv0.18_0.30_fc0.00_al0.00/`) |
-| Lightcone checkpoints | `$DATA_DIR/16thNov/lightcone_sig_lgv0.18_0.30_fc0.00_al0.02/subhalos_{N,S}_snap{40,41,43,45,47,50}.fits` |
+| Mock catalogues (default) | `$DATA_DIR/16thNov/N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.02/mock_{N,S,NGC,SGC}.fits` |
+| Lightcone catalogues | `$DATA_DIR/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.02/mock_lightcone_{N,S,NGC,SGC}.fits` (to be built; CWR version under `6thOct/lightcone_sig_lgv0.18_0.30_fc0.00_al0.00/`) |
+| Lightcone checkpoints | `$DATA_DIR/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.02/subhalos_{N,S}_snap{40,41,43,45,47,50}.fits` |
 | Data clustering | `$DATA_DIR/16thNov/clustering/data/` |
 | Mock clustering (cut-sky) | `$DATA_DIR/16thNov/N_neigh_lum50/.../clustering/` |
 | Mock clustering (lightcone) | `$DATA_DIR/16thNov/lightcone_.../clustering/` |
@@ -83,7 +85,7 @@ where `$DATA_DIR = /global/cfs/cdirs/desi/users/smcole/DirectSHAM/`.
 | Script | Node | Description |
 |--------|------|-------------|
 | `make_random.py` | login | Constructs the fordata random catalogue using the Cole (2011) clone method with ±Δz=0.03 window and Metropolis–Hastings boundary correction |
-| `make_checkpoint.py` | compute | Reads Uchuu subhaloes in parallel, computes cosmological and redshift-space redshifts, applies Vpeak scatter, masks to survey footprint, writes checkpoint. Distance-dependent Vpeak threshold trims subhalos that cannot be matched at any redshift: original cubic polynomial below 1300 Mpc/h; piecewise quadratic extension above (steeper, continuous in value and slope at join). FracZpeak is computed twice: once on the pre-scatter Vpeak ordering (used in the alpha scatter term) and once on the post-scatter ordering (stored in the checkpoint for colour matching in make_mock), ensuring the colour distribution is independent of alpha. |
+| `make_checkpoint.py` | compute | Reads Uchuu subhaloes in parallel, computes cosmological and redshift-space redshifts, applies Vpeak scatter, masks to survey footprint, writes checkpoint. Distance-dependent Vpeak threshold trims subhalos that cannot be matched at any redshift: original cubic polynomial below 1300 Mpc/h; piecewise quadratic extension above (steeper, continuous in value and slope at join). FracZpeak is computed twice: once on the pre-scatter Vpeak ordering from `Mpeak_Scale` without σ_col noise (used in the alpha scatter term) and once on the post-scatter ordering from the colour proxy (`DIRECTSHAM_COLOUR_PROXY`) with σ_col noise (stored in the checkpoint for colour matching in make_mock). Colours are therefore independent of alpha, and luminosity clustering is independent of σ_col and the colour proxy. Header records `ALPPROXY`, `COLPROXY`. |
 | `make_mock.py` | login | Runs shell-by-shell SHAM to match subhaloes to random catalogue galaxies; optionally applies two-parameter colour matching via assembly history |
 | `split_ngcsgc.py` | login | Splits mock, data and random catalogues into NGC/SGC by galactic latitude; updates FSKY metadata correctly for each cap |
 | `inspect_mocks.py` | login | Diagnostic plots comparing mock and data distributions (sky, redshift, photometric, halo properties) |
@@ -111,8 +113,8 @@ Onion-shell lightcone from six Uchuu snapshots. Observer always at box centre
 **Snap45 shortcut:** the cut-sky checkpoint for snapshot 45 can be symlinked
 into the lightcone directory rather than rerunning:
 ```bash
-LC=data/16thNov/lightcone_sig_lgv0.18_0.30_fc0.00_al0.02
-CS=data/16thNov/N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02
+LC=data/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.02
+CS=data/16thNov/N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.02
 mkdir -p $LC
 ln -s $PWD/$CS/subhalos_N_70.0_N_neigh_vpeak1000.fits $LC/subhalos_N_snap45.fits
 ln -s $PWD/$CS/subhalos_S_70.0_N_neigh_vpeak1000.fits $LC/subhalos_S_snap45.fits
@@ -153,9 +155,9 @@ different cuts gives wrong dN/dz and biased clustering.
 | Script | Paper figure | Description |
 |--------|-------------|-------------|
 | `S5PanelClustering1.py` | Fig. 8 | ξ₀ and ξ₂ for four constant-σ_v models vs data, five luminosity bins; bright bins from OldDirectSHAM, faint bins from 6thOct/al0.00 |
-| `S5PanelClustering2.py` | Fig. 9 | ξ₀ and ξ₂ for tuned luminosity-dependent scatter model (σ_{v,0}=0.18, σ_{v,1}=0.30, α_v=0.02); default reads from 16thNov/al0.02 |
+| `S5PanelClustering2.py` | Fig. 9 | ξ₀ and ξ₂ for the tuned scatter model (default σ_{v,0}=0.24, σ_{v,1}=0.42, α_v=0.02); `--seed2`, `--alpha2`, `--ref/--ref2`, `--slope/--slope2` to compare two models; `--lightcone` |
 | `compute_hod.py` | Fig. 10 | Mean halo occupation distribution ⟨N⟩ vs Mhost for each Mr threshold sample |
-| `S5PanelColourClustering2.py` | Fig. 11 | Red/blue ξ₀ and ξ₂ for data and mock across five luminosity bins |
+| `S5PanelColourClustering2.py` | Fig. 11 | Red/blue ξ₀ and ξ₂ for data and mock across five luminosity bins; model from config defaults, optional σ_col argument, honours `DIRECTSHAM_COLOUR_PROXY` |
 | `compute_bias.py` | Fig. 12 | Linear bias b vs Mr threshold for full, red and blue samples; colour split uses `0.21 - 0.03*Mr` |
 | `inspect_stellar_masses.py` | Fig. 13 | CIGALE vs FSF stellar mass comparison |
 | `plot_nz_mstar.py` | Fig. 14 | n(z) for Mr and M* threshold samples |
@@ -173,13 +175,14 @@ different cuts gives wrong dN/dz and biased clustering.
 | `compute_cigale_stats_wp.py` | — | Bias from w(r_p) via Abel transform; b² fitted over 2–20 Mpc/h; LaTeX table |
 | `compare_lss_selections.py` | — | Diagnostic: compares LSS no-kcorr vs pipeline absolute-magnitude sample definitions |
 | `check_halo_completeness.py` | — | Diagnostic: checks parent-satellite self-containment of Uchuu halo files |
+| `check_mpeak_scale.py` | — | Diagnostic: central/satellite statistics of log₁₀(Mpeak_Scale) at fixed Vpeak in a checkpoint; calibrates σ_col |
 
 ### Orchestration
 
 | Script | Node | Description |
 |--------|------|-------------|
-| `run_pipeline.sh` | compute | Checkpoint, mock construction, splitting and clustering for a single model |
-| `run_all_clustering.sh` | compute | Luminosity-threshold clustering for all 5 standard Mr samples (data + mock) |
+| `run_pipeline.sh` | per stage | One model end to end: `--stage checkpoint` (compute), `mock` (N then S + NGC/SGC split; login OK), `clustering` (compute), or `all`. Options `--obs_seed --sig_lgv_ref --sig_lgv_slope --f_colour --alpha --colour_proxy`; defaults = current default model |
+| `run_all_clustering.sh` | compute | Luminosity-threshold clustering for all 5 standard Mr samples; data (auto-skipped if present; `--skip_data`) and mock (`--skip_mock`) |
 | `run_mstar_clustering.sh` | compute | Stellar mass threshold clustering for all 5 CIGALE and FSF samples (data + mock); 400GB |
 | `run_sfq_clustering.sh` | compute | All 20 SF/passive clustering runs (5 samples × 2 splits × data+mock); 400GB |
 | `run_cigale_clustering.sh` | compute | All 38 KP CIGALE bin clustering runs (19 bins × data+mock); 400GB |
@@ -187,28 +190,39 @@ different cuts gives wrong dN/dz and biased clustering.
 
 ## Typical workflow
 
+All scripts take defaults from `config.py`; the current default model needs
+no parameter arguments. (Calling `make_checkpoint.py` directly, pass `--alpha`:
+its own default is 0.0. `run_pipeline.sh` always passes it.)
+
 ```bash
-cd ~/DirectSHAM
-REF=0.18; SLOPE=0.30; FC=0.00; AL=0.02; SEED=0
+cd ~/DirectSHAM/pipeline
 
 # 1. Build the random catalogue (login node, once per data release)
-python pipeline/make_random.py
+python make_random.py
 
-# 2. Build the subhalo checkpoint (compute node, ~33 min)
-python pipeline/make_checkpoint.py --reg NS --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
+# 2. Checkpoint (compute node, ~35 min)
+salloc --nodes=1 --qos=interactive --constraint=cpu --account=desi --mem=400GB --time=04:00:00
+bash run_pipeline.sh --stage checkpoint
 
-# 3. Run SHAM to produce mock (login node)
-python pipeline/make_mock.py --reg N --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
-python pipeline/make_mock.py --reg S --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
+# 3. Mock + NGC/SGC split (login node)
+bash run_pipeline.sh --stage mock
 
-# 4. Split into NGC/SGC
-python pipeline/split_ngcsgc.py --sig_lgv_ref $REF --sig_lgv_slope $SLOPE
+# 4. Luminosity clustering (compute node)
+bash run_pipeline.sh --stage clustering      # or run_all_clustering.sh for data too
 
-# 5. Measure luminosity clustering (compute node)
-bash pipeline/run_all_clustering.sh --alpha $AL
+# Variants: --obs_seed N --sig_lgv_ref R --sig_lgv_slope S --f_colour F
+#           --alpha A --colour_proxy Halfmass_Scale   (same options every stage)
+
+# Red/blue clustering (compute node)
+for S in "-21.5 0.42" "-20.5 0.28" "-19.5 0.19" "-18.5 0.12" "-17.5 0.08"; do
+    read MR ZMAX <<< "$S"
+    python measure_mock_clustering_colour.py --mr_cut $MR --zmin 0.02 --zmax $ZMAX
+done
+```
+
+Remaining steps (from `~/DirectSHAM`):
+```bash
+cd ~/DirectSHAM
 
 # 6. Add stellar masses (login node, once per data release)
 python pipeline/add_stellar_masses.py \

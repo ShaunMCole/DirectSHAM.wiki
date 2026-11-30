@@ -19,10 +19,11 @@ FlatLambdaCDM(H0=100, Om0=0.3089)   # Planck 2015
 
 | Parameter | Argument | Default | Description |
 |-----------|----------|---------|-------------|
-| σ_{v,0} | `--sig_lgv_ref` | 0.18 | log₁₀(Vpeak) scatter amplitude at pivot |
-| σ_{v,1} | `--sig_lgv_slope` | 0.30 | Gradient of scatter with log₁₀(Vpeak) |
+| σ_{v,0} | `--sig_lgv_ref` | 0.24 | log₁₀(Vpeak) scatter amplitude at pivot (was 0.18 to Nov 27) |
+| σ_{v,1} | `--sig_lgv_slope` | 0.42 | Gradient of scatter with log₁₀(Vpeak) (was 0.30 to Nov 27) |
 | log₁₀(V_piv) | `--lgv_pivot` | 2.6 | Pivot point (km/s, log scale) |
-| σ_col | `--f_colour` | 0.0 | Scatter in log(Mpeak_Scale) before FracZpeak; dilutes colour–assembly bias |
+| σ_col | `--f_colour` | 0.0 | Scatter in log₁₀(colour proxy) before the post-scatter FracZpeak; dilutes colour–assembly bias; colours only |
+| colour proxy | env `DIRECTSHAM_COLOUR_PROXY` | `Mpeak_Scale` | Column ranked for colour assignment; `Halfmass_Scale` adds dir suffix `_hm` |
 | α_v | `--alpha` | 0.02 | Correlates Vpeak scatter with assembly history rank (luminosity-dependent suppression) |
 | obs_seed | `--obs_seed` | 0 | Observer position seed (0 = box centre) |
 | min_Vpeak | — | 70 km/s | Minimum subhalo Vpeak; sets minimum redshift of mock |
@@ -34,12 +35,12 @@ FlatLambdaCDM(H0=100, Om0=0.3089)   # Planck 2015
 Model directory naming convention:
 
 ```
-N_neigh_lum{N_neigh_lum}/seed{obs_seed:03d}_sig_lgv{ref:.2f}_{slope:.2f}_fc{f_colour:.2f}_al{alpha:.2f}/
+N_neigh_lum{N_neigh_lum}/seed{obs_seed:03d}_sig_lgv{ref:.2f}_{slope:.2f}_fc{f_colour:.2f}_al{alpha:.2f}[_hm]/
 ```
 
-Current best-fit model directory:
+Current default model directory:
 ```
-N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02/
+N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.02/
 ```
 
 ## Scatter parametrisation
@@ -53,7 +54,8 @@ where the scatter amplitude varies linearly with log₁₀ V_peak:
 
 σ_v = σ_{v,0} + σ_{v,1} × (log₁₀ V_peak − log₁₀ V_piv)
 
-**Current best-fit values:** σ_{v,0} = 0.18, σ_{v,1} = 0.30, log₁₀(V_piv) = 2.6.
+**Current default values:** σ_{v,0} = 0.24, σ_{v,1} = 0.42, log₁₀(V_piv) = 2.6
+(adopted Nov 27 2026; previously 0.18, 0.30). σ_v is clipped at zero.
 
 Physical motivation: brighter, more massive galaxies require more scatter to
 bring their clustering amplitude down from the monotonic SHAM prediction to
@@ -62,21 +64,48 @@ and faint samples.
 
 ## Two-parameter extension
 
+### Assembly-history proxy and FracZpeak
+
+FracZpeak (f_col,proxy) is the fraction of a subhalo's N_neigh_vpeak = 1000
+nearest neighbours in Vpeak rank that have a smaller value of the proxy: a
+local rank in [0, 1], small = early, large = late. In `make_mock.py` the
+galaxy chosen within each N_neigh_lum = 50 luminosity neighbourhood sits at
+colour percentile (1 − f), so small FracZpeak → red.
+
+FracZpeak is computed twice in `make_checkpoint.py`:
+- **pre-scatter** (Vpeak order before scatter) from `ALPHA_PROXY`
+  (`Mpeak_Scale`, fixed), feeding only the α_v term; no σ_col noise.
+- **post-scatter** (final Vpeak order) from the colour proxy, with σ_col
+  noise; stored in the checkpoint and used only for colour.
+
+Proxy columns (Consistent Trees definitions):
+
+| Column | Meaning |
+|--------|---------|
+| `Mpeak_Scale` | scale factor at which Mpeak was reached — ≈ infall time for satellites; equals the snapshot scale factor for still-growing centrals |
+| `Halfmass_Scale` | scale factor at which the main progenitor first reached 0.5 Mpeak — formation time |
+
+The paper text describes the half-mass scale, but until Nov 30 2026 the code
+used `Mpeak_Scale` for both terms. Checkpoint diagnostics (default model,
+North, `check_mpeak_scale.py`): 48–68% of centrals in each Vpeak bin sit at
+the snapshot scale factor (a = 0.837) and are tied; satellites have median
+log₁₀ a ≈ −0.19 to −0.27 with spread ≈ 0.1 dex; mean FracZpeak is 0.59 for
+centrals and 0.25 for satellites. With `Mpeak_Scale` the colour assignment is
+therefore largely a satellite flag (satellites → reddest). See [[Tuning]].
+
 ### σ_col — assembly bias strength
 
-FracZpeak (f_col,proxy) measures the relative assembly history of each subhalo
-among its N_neigh_vpeak nearest neighbours in Vpeak rank: values near 1 mean
-the subhalo assembled later than most neighbours.
+Gaussian noise of width σ_col is added to log₁₀(colour proxy) before the
+post-scatter f_col,proxy is computed. As σ_col increases, the correlation
+between colour and assembly history is diluted, reducing the red–blue
+clustering difference. It affects colours only: the Vpeak scatter and the
+luminosity clustering are unchanged (since Nov 30 2026).
 
-Gaussian noise of width σ_col is added to log₁₀(Mpeak_Scale) before
-f_col,proxy is computed, producing a perturbed rank f̃_col,proxy. As σ_col
-increases, the correlation between f̃_col,proxy and true assembly history is
-diluted, reducing the strength of the colour–assembly bias connection.
+With `Mpeak_Scale`, noise added to the tied centrals only reshuffles them, so
+σ_col effectively controls satellite–central mixing; values ≲ 0.05 dex are
+small compared with the 0.2–0.27 dex satellite–central offset.
 
-**Current value:** σ_col = 0.0 (assembly history used at full strength).
-**Effect of increasing:** reduces clustering difference between red and blue
-galaxies; would bring blue clustering into better agreement with data at
-faint luminosities.
+**Current value:** σ_col = 0.0.
 
 ### α_v — luminosity-dependent assembly-history scatter
 
@@ -89,18 +118,22 @@ x_col,proxy = √3 · (1 − 2 f_col,proxy)   (zero mean, unit variance)
 
 α_v is the maximum boost in log₁₀(Vpeak), attained at the faint end where
 σ_v ≤ σ_min. At the bright end (large σ_v) the boost is suppressed by the
-factor σ_min/σ_v. Early-forming haloes (small f_col,proxy, large Mpeak_Scale)
-receive a positive boost and are preferentially matched to brighter galaxies.
+factor σ_min/σ_v. Haloes with early Mpeak_Scale (small f_col,proxy; for
+satellites, early infall) receive a positive boost and are preferentially
+matched to brighter galaxies. The α_v proxy is always `Mpeak_Scale`, so the
+boost acts mainly on satellites.
 
-Effective boost by sample (α_v=0.02, σ_min=0.035):
+Effective boost by sample (α_v=0.02, σ_min=0.035). Median σ_v for the
+previous default (0.18, 0.30); values for the current default (0.24, 0.42)
+are approximate, mapped through the old relation:
 
-| Mr cut | median σ_v | effective boost |
-|--------|-----------|----------------|
-| −21.5  | 0.230     | 0.003          |
-| −20.5  | 0.139     | 0.005          |
-| −19.5  | 0.088     | 0.008          |
-| −18.5  | 0.057     | 0.012          |
-| −17.5  | 0.035     | 0.020          |
+| Mr cut | median σ_v (old) | boost (old) | median σ_v (new, approx.) | boost (new, approx.) |
+|--------|------|-------|-------|-------|
+| −21.5  | 0.230 | 0.003 | 0.25 | 0.003 |
+| −20.5  | 0.139 | 0.005 | 0.18 | 0.004 |
+| −19.5  | 0.088 | 0.008 | 0.11 | 0.006 |
+| −18.5  | 0.057 | 0.012 | 0.068 | 0.010 |
+| −17.5  | 0.035 | 0.020 | 0.037 | 0.019 |
 
 **Current value:** α_v = 0.02, σ_min = 0.035 (hardwired in MockCode.py).
 **Result:** Mr < −21.5 and −20.5 essentially unchanged; Mr < −18.5 and −17.5

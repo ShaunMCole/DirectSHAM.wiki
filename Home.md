@@ -33,19 +33,24 @@ Data lives under:
 /global/cfs/cdirs/desi/users/smcole/DirectSHAM/16thNov/
 ```
 
-Current best-fit model:
+Current default model (Nov 27 2026; σ_v = 0.24, 0.42, α_v = 0.02):
 
 ```
-N_neigh_lum50/seed000_sig_lgv0.18_0.30_fc0.00_al0.02/
+N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.02/
 ```
+
+New users: start with the *Getting started* section of the repository README.
 
 ## Status
 
-- Cut-sky mocks: complete — 16thNov catalogue (z ≤ 0.60), fiducial model α_v = 0.02
+- Cut-sky mocks: complete — 16thNov catalogue (z ≤ 0.60); default model
+  σ_v = (0.24, 0.42), α_v = 0.02, checked with a second observer seed (Nov 27)
+- Colour model: under investigation — colour proxy (Mpeak_Scale vs
+  Halfmass_Scale) and σ_col (see [[Tuning]])
 - Lightcone mocks: complete for the CWR model (6thOct, α_v = 0.00; 6 snapshots,
-  z = 0.00–0.50); **rebuild for 16thNov/al0.02 pending**
+  z = 0.00–0.50); **rebuild for the current default pending**
 - Clustering validation: complete for the CWR model (luminosity, colour, stellar
-  mass, LSS samples); being regenerated for 16thNov/al0.02
+  mass, LSS samples); being regenerated for the current default
 - Paper: submitted for DESI Collaboration Wide Review (CWR), November 2026
-- Paper figures on 16thNov/al0.02: Fig. 12 updated; Figs 10, 16, 17, 18 still to
-  regenerate (see [[Figures]])
+- Paper figures: to be regenerated for the current default once the colour
+  model is settled (see [[Figures]])

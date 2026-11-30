@@ -79,35 +79,23 @@ scales but agree well at s < 8 Mpc/h, so the small-scale deficit in the faint
 bins is real. Differences at s > 10–20 Mpc/h are treated as cosmic variance;
 the Mr < −17.5 large-scale ξ₀ upturn in seed000 is absent in seed123.
 
-Recipe for a further seed on the current fiducial:
+**Done for the current default** (obs_seed=123, Nov 27 2026,
+`16thNov/.../seed123_sig_lgv0.24_0.42_fc0.00_al0.02/`): the two seeds track
+each other closely below ~10 Mpc/h in every bin — no evidence of over-fitting.
+Mr < −18.5 is slightly low at robust scales but within 1σ (seed123 a little
+lower than seed000); not grounds to change the default.
+
+Recipe for a further seed on the current default:
 
 ```bash
-SEED=1   # or any non-zero value
-REF=0.18; SLOPE=0.30; FC=0.00; AL=0.02
-
-# Checkpoint (compute node, ~33 min)
-python pipeline/make_checkpoint.py --reg NS --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
-
-# Mock
-python pipeline/make_mock.py --reg N --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
-python pipeline/make_mock.py --reg S --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE --alpha $AL
-
-# Split and measure clustering
-python pipeline/split_ngcsgc.py --obs_seed $SEED \
-    --sig_lgv_ref $REF --sig_lgv_slope $SLOPE
-bash pipeline/run_all_clustering.sh --obs_seed $SEED --alpha $AL
+cd ~/DirectSHAM/pipeline
+bash run_pipeline.sh --obs_seed 123 --stage checkpoint   # compute node
+bash run_pipeline.sh --obs_seed 123 --stage mock         # login node
+bash run_pipeline.sh --obs_seed 123 --stage clustering   # compute node
+python S5PanelClustering2.py --seed2 123
 ```
 
-Output will go into:
-
-```
-16thNov/N_neigh_lum50/seed001_sig_lgv0.18_0.30_fc0.00_al0.02/
-```
-
-Comparing ξ₀(s) and ξ₂(s) between seed000 and seed001 at fixed model
+Comparing ξ₀(s) and ξ₂(s) between seed000 and seed123 at fixed model
 parameters shows where results are robust and where cosmic variance is
 significant. Differences between seeds set a floor on the precision with
 which model parameters can be meaningfully tuned.
@@ -146,8 +134,25 @@ feedback.
 
 ### Stage 2 — re-tune σ_v to restore overall amplitude
 
-Once a suitable α_v is found, re-tune the scatter parametrisation. The
-current linear form may not be sufficient:
+**Done (Nov 27 2026).** With σ_v = (0.18, 0.30), Mr < −21.5 ξ₀ was ~5% above
+the data near its peak (10–20 Mpc/h), i.e. ~2.5% too much bias, while the
+other bins fitted well. The relation was steepened while holding σ_v ≈ 0.035
+fixed at log₁₀ Vpeak ≈ 2.12 (the faintest sample, = σ_min), so the faint
+bins and the α_v boost are unchanged:
+
+| σ_{v,0}, σ_{v,1} | σ_v at Vpeak 130 / 200 / 316 / 500 km/s | Mr < −21.5 ξ₀ peak (data ≈ 95) |
+|-----|-----|-----|
+| 0.18, 0.30 | 0.035 / 0.09 / 0.15 / 0.21 | ≈ 101 |
+| 0.21, 0.36 | 0.036 / 0.10 / 0.17 / 0.25 | ≈ 98 |
+| 0.24, 0.42 | 0.037 / 0.11 / 0.20 / 0.28 | ≈ 95 (adopted) |
+
+Mr < −20.5 also improved slightly at 30–50 Mpc/h; fainter bins unchanged.
+The small-scale (1–5 Mpc/h) excess in the Mr < −21.5 ξ₂ moved in the right
+direction but only slightly. Plotting a σ_v comparison:
+`python S5PanelClustering2.py --ref 0.24 --slope 0.42 --ref2 0.18 --slope2 0.30`.
+
+The original note on this stage follows. The current linear form may not be
+sufficient:
 
 σ_v = σ_{v,0} + σ_{v,1} × (log₁₀ V_peak − log₁₀ V_piv)
 
@@ -161,12 +166,42 @@ before touching σ_col. The overall and colour-blind clustering should be
 unaffected by σ_col since that parameter only redistributes galaxies within
 luminosity neighbourhoods without changing the total counts.
 
-### Stage 3 — tune σ_col for colour-dependent clustering
+### Stage 3 — colour-dependent clustering (in progress)
 
-Once the colour-blind clustering is satisfactory, adjust σ_col to bring the
-blue clustering into better agreement with the data. The current model
-(σ_col = 0) underpredicts blue clustering at all luminosities. Increasing
-σ_col dilutes the assembly bias signal, reducing the red–blue clustering
-difference and boosting the blue amplitude.
+**Status on the current default (Nov 27 2026, σ_col = 0, `Mpeak_Scale`):**
+red/blue ξ₀ for Mr < −21.5 and −17.5 are about as good as they could be;
+the intermediate bins (−20.5, −19.5, slightly −18.5) show too large a
+red–blue difference. In all but the faintest bin the red ξ₂ is too strong
+and the blue too weak at 1–5 Mpc/h, where positive s²ξ₂ is dominated by
+fingers-of-God — i.e. red galaxies are too often satellites of massive
+haloes and blue ones too rarely.
 
-This stage is deferred until stages 1 and 2 are complete.
+**Diagnosis (Nov 30 2026):** the code used `Mpeak_Scale` (scale factor of
+peak mass), not the half-mass scale described in the paper. For still-growing
+centrals this equals the snapshot scale factor, so ~50–70% of centrals are
+tied and their colours are random with respect to assembly; satellites
+(early Mpeak ≈ infall) get the lowest FracZpeak and hence the reddest colours
+(mean FracZpeak 0.59 centrals, 0.25 satellites). The colour assignment is
+therefore largely a satellite flag, consistent with both the over-large
+red–blue ξ₀ gap and the ξ₂ pattern. See [[Parameters]] for the numbers.
+
+**Code changes (Nov 30):** σ_col noise now enters only the post-scatter
+FracZpeak (colours only); the colour proxy is selectable via
+`DIRECTSHAM_COLOUR_PROXY` (`Halfmass_Scale` → dir suffix `_hm`), while the
+α_v term stays on `Mpeak_Scale` so luminosity clustering is unchanged.
+
+**Options:**
+- A. Keep `Mpeak_Scale` (satellite-quenching-like model) and tune σ_col;
+  σ_col ≈ 0.10 dex is comparable with the satellite spread and about half
+  the satellite–central offset (≲ 0.05 would barely act).
+- B. Switch the colour proxy to `Halfmass_Scale` (age matching, as intended
+  and as described in the paper), then decide whether σ_col is needed.
+
+**Running:** B with σ_col = 0 (`seed000_sig_lgv0.24_0.42_fc0.00_al0.02_hm/`).
+
+**Open questions:** whether the α_v proxy should also move to
+`Halfmass_Scale` (its satellite-focused boost may be why it fixed the faint
+small-scale deficit; switching would need re-tuning); and whether the bright
+ξ₂ excess reflects satellite velocities rather than satellite selection —
+red/blue w_p(r_p), which is free of redshift-space distortions, would separate
+the two.
