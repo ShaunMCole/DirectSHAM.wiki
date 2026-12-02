@@ -7,8 +7,9 @@ e-correction from Moore et al. (2026), which removes the mean evolution of
 the luminosity function. A lower redshift limit z = 0.02 avoids the regime
 where the Uchuu completeness limit (V_peak > 70 km/s) becomes relevant.
 
-**Note:** `compute_bias.py` has been rerun for the 16thNov/al0.02 model (Fig. 12
-updated); halo mass and f_sat columns below to be filled in from its output.
+**Note:** halo mass and f_sat columns below are to be filled in from
+`compute_bias.py` run on the Dec 2 2026 default model
+(`seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm`).
 
 | Mr cut | zmin | zmax | Median z | Median log Mvir (h⁻¹M☉) | f_sat |
 |--------|------|------|----------|--------------------------|-------|

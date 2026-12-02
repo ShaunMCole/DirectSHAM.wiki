@@ -33,10 +33,11 @@ Data lives under:
 /global/cfs/cdirs/desi/users/smcole/DirectSHAM/16thNov/
 ```
 
-Current default model (Nov 27 2026; σ_v = 0.24, 0.42, α_v = 0.02):
+Current default model (Dec 2 2026; σ_v = 0.24, 0.42, α_v = 0.03, σ_col = 0,
+`Halfmass_Scale` as the assembly-history proxy for both α_v and colour):
 
 ```
-N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.02/
+N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/
 ```
 
 New users: start with the *Getting started* section of the repository README.
@@ -44,13 +45,15 @@ New users: start with the *Getting started* section of the repository README.
 ## Status
 
 - Cut-sky mocks: complete — 16thNov catalogue (z ≤ 0.60); default model
-  σ_v = (0.24, 0.42), α_v = 0.02, checked with a second observer seed (Nov 27)
-- Colour model: under investigation — colour proxy (Mpeak_Scale vs
-  Halfmass_Scale) and σ_col (see [[Tuning]])
+  adopted Dec 2 2026 (see [[Tuning]], Stage 3). σ_v = (0.24, 0.42) checked with
+  a second observer seed on Nov 27; seed check of the Dec 2 default pending
+- Colour model: settled — `Halfmass_Scale` (age matching), σ_col = 0. Very good
+  for −20.5 ≲ M_r ≲ −18.5; residuals at −21.5 (red–blue gap too small) and the
+  faint end (red ξ₂ too weak on 2–6 Mpc/h)
 - Lightcone mocks: complete for the CWR model (6thOct, α_v = 0.00; 6 snapshots,
   z = 0.00–0.50); **rebuild for the current default pending**
 - Clustering validation: complete for the CWR model (luminosity, colour, stellar
   mass, LSS samples); being regenerated for the current default
 - Paper: submitted for DESI Collaboration Wide Review (CWR), November 2026
-- Paper figures: to be regenerated for the current default once the colour
-  model is settled (see [[Figures]])
+- Paper figures: all clustering figures to be regenerated for the Dec 2
+  default (see [[Figures]])

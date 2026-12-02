@@ -2,7 +2,8 @@
 
 Notes on the methodology for further tuning the clustering parameters beyond
 the CWR baseline model (σ_{v,0}=0.18, σ_{v,1}=0.30, σ_col=0.0, α_v=0.0).
-Current fiducial: as baseline but with α_v = 0.02 (see Stage 1).
+Current default (Dec 2 2026): σ_{v,0}=0.24, σ_{v,1}=0.42, α_v=0.03, σ_col=0,
+`Halfmass_Scale` for both α_v and colour (see Stages 2 and 3).
 
 
 ## Motivation — KP comparison
@@ -128,9 +129,9 @@ History of the formulation (the original grid 0.0–0.8 applied to the first for
 3. ε = α_v σ_min / max(σ_v, σ_min) x_col + σ_v η with σ_min = 0.035 — adopted
    (see [[Parameters]]).
 
-**Current status:** α_v = 0.02 adopted as best-fit (Nov 14 2026). Faint bins
-well matched; bright bins essentially unchanged. Tuning complete pending CWR
-feedback.
+**Status:** α_v = 0.02 adopted Nov 14 2026 (with the `Mpeak_Scale` proxy).
+Raised to α_v = 0.03 on Dec 2 2026 when the proxy changed to `Halfmass_Scale`
+(Stage 3).
 
 ### Stage 2 — re-tune σ_v to restore overall amplitude
 
@@ -166,7 +167,7 @@ before touching σ_col. The overall and colour-blind clustering should be
 unaffected by σ_col since that parameter only redistributes galaxies within
 luminosity neighbourhoods without changing the total counts.
 
-### Stage 3 — colour-dependent clustering (in progress)
+### Stage 3 — colour-dependent clustering (settled Dec 2 2026)
 
 **Status on the current default (Nov 27 2026, σ_col = 0, `Mpeak_Scale`):**
 red/blue ξ₀ for Mr < −21.5 and −17.5 are about as good as they could be;
@@ -197,11 +198,29 @@ FracZpeak (colours only); the colour proxy is selectable via
 - B. Switch the colour proxy to `Halfmass_Scale` (age matching, as intended
   and as described in the paper), then decide whether σ_col is needed.
 
-**Running:** B with σ_col = 0 (`seed000_sig_lgv0.24_0.42_fc0.00_al0.02_hm/`).
+**Results (Nov 30 – Dec 2 2026), all σ_v = (0.24, 0.42), σ_col = 0:**
 
-**Open questions:** whether the α_v proxy should also move to
-`Halfmass_Scale` (its satellite-focused boost may be why it fixed the faint
-small-scale deficit; switching would need re-tuning); and whether the bright
-ξ₂ excess reflects satellite velocities rather than satellite selection —
-red/blue w_p(r_p), which is free of redshift-space distortions, would separate
-the two.
+| Model | dir suffix | Colour clustering |
+|-------|-----------|-------------------|
+| colour `Mpeak_Scale`, α_v `Mpeak_Scale`, α=0.02 | (none) | −21.5 and −17.5 good; −20.5, −19.5 (and slightly −18.5) red–blue gap too large; red ξ₂ too strong |
+| colour `Halfmass_Scale`, α_v `Mpeak_Scale`, α=0.02 | `_hm` | −20.5 to −18.5 much better (gap and red ξ₂ right); −21.5 gap too small; faint red ξ₂ (2–6 Mpc/h) too weak |
+| colour `Starve_Scale`, α_v `Mpeak_Scale`, α=0.02 | `_st` | almost identical to `_hm`: for most satellites the half-mass time precedes infall, so the minimum rarely differs |
+| both `Halfmass_Scale`, α=0.02 | `_hm_ahm` | colours as `_hm`; faint luminosity bins a percent or two lower; Mr < −21.5 ξ₂ at 1–5 Mpc/h closer to data (~30 vs ~35) |
+| both `Halfmass_Scale`, α=0.03 | `_hm_ahm` (al0.03) | colours essentially unchanged (blue −19.5/−18.5 slightly up); −18.5, −19.5 luminosity clustering recovered — **adopted** |
+
+**Decision (Dec 2):** use one proxy, `Halfmass_Scale`, for both terms — it is
+what the paper describes, and with `Mpeak_Scale` the α_v boost made
+satellites brighter than centrals at fixed Vpeak, which is not physically
+sensible. α_v raised to 0.03; σ_col = 0 (red–blue difference is right or too
+small, so dilution cannot help). Default directory `seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/`.
+
+**Remaining residuals:** −21.5 red–blue ξ₀ gap too small (mock red ≈ 99 vs
+data 107; blue ≈ 80 vs 68); faint (−18.5, −17.5) red ξ₂ too weak at 2–6 Mpc/h.
+Both indicate too few red satellites — consistent with no explicit satellite
+quenching. Possible future work: a satellite-quenching term, or the
+characteristic-mass part of Hearin & Watson's z_starve (needs full growth
+histories). Whether the bright ξ₂ behaviour reflects satellite velocities
+rather than selection could be separated with red/blue w_p(r_p).
+
+**Next:** second observer seed (obs_seed=123) of the new default before
+regenerating paper figures.

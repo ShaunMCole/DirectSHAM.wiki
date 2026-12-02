@@ -16,7 +16,7 @@ Script-to-figure mapping for Cole et al. (2026). All plotting scripts are in
 | 6 | — | Absolute magnitude distributions in redshift shells: data, randoms, mock |
 | 7 | — | Colour distributions in redshift shells: data, randoms, mock |
 | 8 | `S5PanelClustering1.py` | ξ₀ and ξ₂ for four constant-σ_v models vs data, five luminosity bins |
-| 9 | `S5PanelClustering2.py` | ξ₀ and ξ₂ for tuned luminosity-dependent scatter model (σ_{v,0}=0.18, σ_{v,1}=0.30, α_v=0.02) |
+| 9 | `S5PanelClustering2.py` | ξ₀ and ξ₂ for the tuned model (defaults from config.py; CWR draft used σ_{v,0}=0.18, σ_{v,1}=0.30, α_v=0.02) |
 | 10 | `compute_hod.py` | Mean halo occupation distribution ⟨N⟩ vs Mhost for each Mr threshold sample |
 | 11 | `S5PanelColourClustering2.py` | Red/blue ξ₀ and ξ₂: data and mock, five luminosity bins (Mr<-21.5 to -17.5) |
 | 12 | `compute_bias.py` | Linear bias b vs Mr threshold for full, red and blue samples (data circles, mock squares) |
@@ -27,15 +27,22 @@ Script-to-figure mapping for Cole et al. (2026). All plotting scripts are in
 | 17 | `S5PanelClustering2.py` (lightcone mode) | Lightcone mock ξ₀ and ξ₂ vs data, five luminosity bins |
 | 18 | `plot_lss_clustering.py` | LSS sample ξ₀ and ξ₂: data (black/grey), lightcone mock (red), cut-sky mock (blue) |
 
-### Regeneration status for the 16thNov/al0.02 model
+### Regeneration status for the Dec 2 2026 default (`seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm`)
 
-| Fig. | Status |
+All model-dependent figures and tables need regenerating; the one-point
+figures (3, 4, 6, 7) do not depend on the SHAM parameters.
+
+| Fig./Table | Status |
 |------|--------|
-| 12 | Updated |
-| 10 | Pending — rerun `compute_hod.py` on 16thNov mock |
-| 16 | Pending — SF/passive clustering for 16thNov mock (`run_sfq_clustering.sh`) |
-| 17 | Pending — lightcone rebuild for 16thNov/al0.02 |
-| 18 | Pending — `measure_lss_clustering.py` on 16thNov lightcone |
+| 9 | Pending — `S5PanelClustering2.py --seed2 123` once seed123 is built |
+| 10 | Pending — `compute_hod.py` |
+| 11 | Pending — `S5PanelColourClustering2.py` (plot exists for the default; final after seed check) |
+| 12 | Pending — red/blue clustering for all 10 Mr samples, then `compute_bias.py` (was updated for the al0.02 model) |
+| 15 | Pending — `run_mstar_clustering.sh` (mock); needs `propagate_stellar_masses.sh` on the new mock first |
+| 16 | Pending — `run_sfq_clustering.sh` (mock); same prerequisite |
+| 17 | Pending — lightcone rebuild for the new default |
+| 18 | Pending — `measure_lss_clustering.py` on the new lightcone |
+| Tables 1, 2 | Pending — halo masses, f_sat, bias from the new mock |
 
 Figures 1, 2, 3, 5, 6, 7 are produced by inspection/diagnostic scripts or
 notebooks and do not have a dedicated standalone plotting script in
@@ -49,8 +56,8 @@ Data points use PIP weights; mock curves use unit weights. Key result: no
 single constant σ_v fits both bright and faint samples simultaneously.
 
 ### Fig. 9 — tuned model
-`S5PanelClustering2.py` reads from the best-fit model directory
-`seed000_sig_lgv0.18_0.30_fc0.00_al0.02`. Hardwired paths — no CLI args needed.
+`S5PanelClustering2.py` reads the default model from `config.py` (currently
+`seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm`); no CLI args needed.
 Reproduces data well across all five luminosity bins.
 
 ### Fig. 10 — HOD
@@ -59,15 +66,15 @@ and computes mean ⟨N⟩ for centrals and satellites in Mhost bins.
 
 ### Fig. 11 — colour-dependent clustering
 `S5PanelColourClustering2.py` applies the red/blue colour split
-(⁰·¹(g−r) ≷ 0.21 − 0.03 Mr) to both data and mock. Hardwired paths to
-16thNov model with al0.02. `compare_clustering_colour.py` is a more
+(⁰·¹(g−r) ≷ 0.21 − 0.03 Mr) to both data and mock. Model directory from
+`config.py` defaults (optional σ_col argument). `compare_clustering_colour.py` is a more
 flexible CLI-driven version for diagnostic use.
 
 ### Fig. 12 — linear bias
 `compute_bias.py` fits the Kaiser monopole model over 10 < s < 40 h⁻¹ Mpc.
 Colour split in `get_median_redshift()` and `get_halo_properties()` now uses
 `0.21 - 0.03*ABSMAG_RP1` (previously hardcoded `gmr >= 0.6`; fixed Nov 17 2026).
-**Updated** for the 16thNov/al0.02 model.
+Updated for the al0.02 model (Nov 26); to be regenerated for the Dec 2 default.
 
 ### Fig. 15 — stellar mass clustering
 `compare_clustering_mstar.py` reads mock from the 16thNov model directory
@@ -80,7 +87,7 @@ Both data and mock directories use 2dp z formatting.
 
 ### Fig. 17 — lightcone clustering
 Produced from lightcone mock clustering output under
-`lightcone_sig_lgv0.18_0.30_fc0.00_al0.02/clustering/`. Script TBC — may
+`lightcone_sig_lgv{REF}_{SLOPE}_fc{FC}_al{AL}{suffix}/clustering/` (`S5PanelClustering2.py --lightcone`). Script TBC — may
 reuse `S5PanelClustering2.py` pointed at lightcone paths, or a dedicated
 `plot_lightcone_clustering.py`.
 
