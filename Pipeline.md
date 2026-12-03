@@ -58,7 +58,7 @@ with fits.open('$1') as h:
 | Formock randoms | `$DATA_DIR/16thNov/rancat_formock_{N,S,NGC,SGC}.fits` |
 | Mock catalogues (default) | `$DATA_DIR/16thNov/N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/mock_{N,S,NGC,SGC}.fits` |
 | Lightcone catalogues | `$DATA_DIR/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/mock_lightcone_{N,S,NGC,SGC}.fits` (to be built; CWR version under `6thOct/lightcone_sig_lgv0.18_0.30_fc0.00_al0.00/`) |
-| Lightcone checkpoints | `$DATA_DIR/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/subhalos_{N,S}_snap{40,41,43,45,47,50}.fits` |
+| Lightcone checkpoints | `$DATA_DIR/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/subhalos_{N,S}_snap{39,40,41,43,45,47,50}.fits` |
 | Data clustering | `$DATA_DIR/16thNov/clustering/data/` |
 | Mock clustering (cut-sky) | `$DATA_DIR/16thNov/N_neigh_lum50/.../clustering/` |
 | Mock clustering (lightcone) | `$DATA_DIR/16thNov/lightcone_.../clustering/` |
@@ -92,33 +92,32 @@ where `$DATA_DIR = /global/cfs/cdirs/desi/users/smcole/DirectSHAM/`.
 
 ### Lightcone mock construction
 
-Onion-shell lightcone from six Uchuu snapshots. Observer always at box centre
+Onion-shell lightcone from seven Uchuu snapshots. Observer always at box centre
 (obs_seed=0). Shell boundaries applied to real-space redshift Z (not Zobs).
+Boundaries lie midway between neighbouring snapshot redshifts (Dec 3 2026),
+giving a maximum |z − z_snap| of 0.065; the CWR lightcone used Elena's
+boundaries 0/0.05/0.10/0.25/0.40/0.45/0.50 with snapshots 50–40 (max 0.11).
 
 | Shell | z range | Snapshot | z_snap |
 |-------|---------|----------|--------|
-| 0 | 0.00–0.05 | 50 | 0.00 |
-| 1 | 0.05–0.10 | 47 | 0.09 |
-| 2 | 0.10–0.25 | 45 | 0.19 |
-| 3 | 0.25–0.40 | 43 | 0.30 |
-| 4 | 0.40–0.45 | 41 | 0.43 |
-| 5 | 0.45–0.50 | 40 | 0.49 |
+| 0 | 0.000–0.045 | 50 | 0.00 |
+| 1 | 0.045–0.140 | 47 | 0.09 |
+| 2 | 0.140–0.245 | 45 | 0.19 |
+| 3 | 0.245–0.365 | 43 | 0.30 |
+| 4 | 0.365–0.460 | 41 | 0.43 |
+| 5 | 0.460–0.525 | 40 | 0.49 |
+| 6 | 0.525–0.600 | 39 | 0.56 |
 
 | Script | Node | Description |
 |--------|------|-------------|
 | `make_checkpoint_snap.py` | compute | As `make_checkpoint.py` but takes `--snapshot`; writes to lightcone model directory. Run once per snapshot (~30–60 min each) |
 | `make_mock_snap.py` | login | As `make_mock.py` but reads from lightcone checkpoint; writes full-redshift-range shell mock per snapshot |
-| `make_lightcone.py` | login | Reads all six shell mocks, applies real-space redshift cuts, vstacks, splits into NGC/SGC, writes final lightcone catalogues |
+| `make_lightcone.py` | login | Reads the seven shell mocks, applies real-space redshift cuts, vstacks, splits into NGC/SGC, writes final lightcone catalogues |
+| `run_lightcone.sh` | per stage | Driver: `--stage checkpoint` (compute; resumable; `--snaps "..."` to split across nodes), `--stage mock`, `--stage assemble`. Model from config.py |
 
-**Snap45 shortcut:** the cut-sky checkpoint for snapshot 45 can be symlinked
-into the lightcone directory rather than rerunning:
-```bash
-LC=data/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm
-CS=data/16thNov/N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm
-mkdir -p $LC
-ln -s $PWD/$CS/subhalos_N_70.0_N_neigh_vpeak1000.fits $LC/subhalos_N_snap45.fits
-ln -s $PWD/$CS/subhalos_S_70.0_N_neigh_vpeak1000.fits $LC/subhalos_S_snap45.fits
-```
+**Snap45:** `run_lightcone.sh` links the lightcone snapshot-45 checkpoint to
+the cut-sky checkpoint of the same model instead of rebuilding it
+(`--no_link45` to build it).
 
 ### Stellar mass and SFR augmentation
 
