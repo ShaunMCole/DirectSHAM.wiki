@@ -45,15 +45,15 @@ New users: start with the *Getting started* section of the repository README.
 ## Status
 
 - Cut-sky mocks: complete — 16thNov catalogue (z ≤ 0.60); default model
-  adopted Dec 2 2026 (see [[Tuning]], Stage 3). σ_v = (0.24, 0.42) checked with
-  a second observer seed on Nov 27; seed check of the Dec 2 default pending
+  adopted Dec 2 2026 (see [[Tuning]], Stage 3); second observer seed
+  (obs_seed=123) of this default built Dec 3 — no sign of over-tuning
 - Colour model: settled — `Halfmass_Scale` (age matching), σ_col = 0. Very good
   for −20.5 ≲ M_r ≲ −18.5; residuals at −21.5 (red–blue gap too small) and the
   faint end (red ξ₂ too weak on 2–6 Mpc/h)
-- Lightcone mocks: complete for the CWR model (6thOct, α_v = 0.00; 6 snapshots,
-  z = 0.00–0.50); **rebuild for the current default pending**
+- Lightcone mocks: built for the current default Dec 3 2026 (7 snapshots,
+  z = 0.00–0.60, midpoint shell boundaries)
 - Clustering validation: complete for the CWR model (luminosity, colour, stellar
   mass, LSS samples); being regenerated for the current default
 - Paper: submitted for DESI Collaboration Wide Review (CWR), November 2026
-- Paper figures: all clustering figures to be regenerated for the Dec 2
-  default (see [[Figures]])
+- Paper figures: regenerated for the Dec 2 default except Fig. 18 and the
+  Table 2 bias (switching to mock real-space ξ(r)); see [[Figures]]

@@ -34,15 +34,16 @@ figures (3, 4, 6, 7) do not depend on the SHAM parameters.
 
 | Fig./Table | Status |
 |------|--------|
-| 9 | Pending — `S5PanelClustering2.py --seed2 123` once seed123 is built |
-| 10 | Pending — `compute_hod.py` |
-| 11 | Pending — `S5PanelColourClustering2.py` (plot exists for the default; final after seed check) |
-| 12 | Pending — red/blue clustering for all 10 Mr samples, then `compute_bias.py` (was updated for the al0.02 model) |
-| 15 | Pending — `run_mstar_clustering.sh` (mock); needs `propagate_stellar_masses.sh` on the new mock first |
-| 16 | Pending — `run_sfq_clustering.sh` (mock); same prerequisite |
-| 17 | Pending — lightcone rebuild for the new default |
-| 18 | Pending — `measure_lss_clustering.py` on the new lightcone |
-| Tables 1, 2 | Pending — halo masses, f_sat, bias from the new mock |
+| 9 | Done Dec 3 — `S5PanelClustering2.py --seed2 123` (seed000 red, seed123 blue) |
+| 10 | Done Dec 3 — `compute_hod.py` |
+| 11 | Done Dec 2 — `S5PanelColourClustering2.py` |
+| 12 | Done Dec 3 — `compute_bias.py` (open squares for the mock) |
+| 15 | Done Dec 7 — `compare_clustering_mstar.py` |
+| 16 | Done Dec 7 — `compare_clustering_sfq.py` |
+| 17 | Done Dec 7 — `S5PanelClustering2.py --lightcone` |
+| 18 | Pending — LSS data and cut-sky mock clustering (batch job), then `plot_lss_clustering.py --cutsky` |
+| Table 1 | Done Dec 3 — printed by `compute_bias.py` |
+| Table 2 | Pending — mock real-space ξ(r) (`measure_wp_cigale_bins.py --mode mock --real_space`), then `compute_cigale_stats.py --real_space` |
 
 Figures 1, 2, 3, 5, 6, 7 are produced by inspection/diagnostic scripts or
 notebooks and do not have a dedicated standalone plotting script in
@@ -57,8 +58,12 @@ single constant σ_v fits both bright and faint samples simultaneously.
 
 ### Fig. 9 — tuned model
 `S5PanelClustering2.py` reads the default model from `config.py` (currently
-`seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm`); no CLI args needed.
-Reproduces data well across all five luminosity bins.
+`seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm`). The paper figure uses
+`--seed2 123` to overlay a second realisation (random observer position and
+box rotation). Data legend in the top panel, mock legend in the second.
+Reproduces data well across all five luminosity bins; the two seeds differ
+only for −18.5 and −17.5 at s ≳ 20 Mpc/h (cosmic variance).
+Output: `S5PanelClustering2_al0.03_seed123_hm_ahm.{pdf,jpg}`.
 
 ### Fig. 10 — HOD
 `compute_hod.py` reads mock catalogues directly (no clustering .npy files needed)
@@ -74,36 +79,47 @@ flexible CLI-driven version for diagnostic use.
 `compute_bias.py` fits the Kaiser monopole model over 10 < s < 40 h⁻¹ Mpc.
 Colour split in `get_median_redshift()` and `get_halo_properties()` now uses
 `0.21 - 0.03*ABSMAG_RP1` (previously hardcoded `gmr >= 0.6`; fixed Nov 17 2026).
-Updated for the al0.02 model (Nov 26); to be regenerated for the Dec 2 default.
+Mock points are open squares on a thin dashed line, drawn beneath the data.
+Also prints the Table 1 LaTeX (median halo masses, f_sat). Regenerated for
+the Dec 2 default on Dec 3: full sample matches throughout (small excess at
+−17.5 is cosmic variance); red/blue match for M_r ≳ −20.5, red–blue gap
+too small at brighter thresholds.
 
 ### Fig. 15 — stellar mass clustering
-`compare_clustering_mstar.py` reads mock from the 16thNov model directory
-(3dp z formatting). <!-- CHECK: data still read from 6thOct (2dp), or moved to 16thNov? -->
-CIGALE solid curves, FSF dotted curves.
+`compare_clustering_mstar.py` reads data from `16thNov/clustering/data/`
+(2dp z formatting; was hardwired to 6thOct until Dec 7) and mock from the
+model directory (3dp). CIGALE red, FSF green. Saves to
+`model_dir/diagnostics/stellar_masses/clustering_mstar_5panel.{pdf,jpg}`.
 
 ### Fig. 16 — SF/quenched clustering
 `compare_clustering_sfq.py` reads data and mock SF/passive clustering results.
-Both data and mock directories use 2dp z formatting.
+Data directories use 2dp z formatting, mock directories 3dp (fixed Dec 7).
+Saves to `model_dir/diagnostics/stellar_masses/clustering_sfq_5panel.{pdf,jpg}`
+(four panels; log M* > 11.10 omitted).
 
 ### Fig. 17 — lightcone clustering
-Produced from lightcone mock clustering output under
-`lightcone_sig_lgv{REF}_{SLOPE}_fc{FC}_al{AL}{suffix}/clustering/` (`S5PanelClustering2.py --lightcone`). Script TBC — may
-reuse `S5PanelClustering2.py` pointed at lightcone paths, or a dedicated
-`plot_lightcone_clustering.py`.
+`S5PanelClustering2.py --lightcone`. Reads lightcone clustering from
+`model_dir/clustering/Mr*_z*_lightcone/` (measured with
+`measure_mock_clustering.py --lightcone`). Output
+`S5PanelClustering2_lightcone_al0.03_hm_ahm.{pdf,jpg}`. Bright three samples
+match the cut-sky mock; the two faintest are slightly higher (more evolved
+low-z snapshots) and above the data at s ≳ 10 Mpc/h.
 
 ### Fig. 18 — LSS large-scale clustering
-`plot_lss_clustering.py` reads from `lightcone_.../clustering/lss/`.
+`plot_lss_clustering.py --cutsky` reads from `lightcone_.../clustering/lss/`
+(data and lightcone mock) and `model_dir/clustering/lss/mock_cutsky/`.
 Mock monopole tracks data well 1–60 Mpc/h including BAO peak.
 
 ## Clustering output file locations
 
 | Sample type | Data | Mock (cut-sky) | Mock (lightcone) |
 |-------------|------|----------------|-----------------|
-| Luminosity threshold | `16thNov/clustering/data/` | `model_dir/clustering/` | `lightcone_dir/clustering/` |
+| Luminosity threshold | `16thNov/clustering/data/` | `model_dir/clustering/` | `model_dir/clustering/Mr*_lightcone/` |
 | Colour split (red/blue) | `16thNov/clustering/data/Mr*_z*_{red,blue}/` | `model_dir/clustering/Mr*_z*_{red,blue}/` | — |
 | Stellar mass / SF/Q | `16thNov/clustering/data/` | `model_dir/clustering/` | — |
 | LSS large-scale | `lightcone_dir/clustering/lss/data/` | `model_dir/clustering/lss/mock_cutsky/` | `lightcone_dir/clustering/lss/mock/` |
 | CIGALE KP bins w(r_p) | `16thNov/clustering/data/Mcig*/rppi/` | `model_dir/clustering/Mcig*/rppi/` | — |
+| CIGALE KP bins real-space ξ(r) (Table 2) | — | `model_dir/clustering/Mcig*_real/smu/` | — |
 
 Clustering results are saved as `.npy` files and can be reloaded with:
 ```python
@@ -113,7 +129,9 @@ result = TwoPointCorrelationFunction.load('allcounts_BGS_BRIGHT_GCcomb_....npy')
 
 ## Directory naming conventions
 
-Data and mock directories use **2dp** z formatting: `Mr-21.5_z0.02-0.42_red`.
-Mock stellar mass directories use **3dp** z formatting: `Mcig11.1_z0.020-0.420`.
+Data and mock luminosity directories use **2dp** z formatting: `Mr-21.5_z0.02-0.42_red`.
+Data stellar mass directories use **2dp** (`Mcig11.1_z0.02-0.42`); mock stellar
+mass directories, including SF/passive, use **3dp** (`Mcig11.1_z0.020-0.420_sf`).
+xirunpc.py drops trailing zeros from the z limits in file names (0.240 → 0.24).
 Scripts must use the correct format when constructing paths — a mismatch
 causes silent failures (file not found, no data plotted).

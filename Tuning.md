@@ -222,5 +222,6 @@ characteristic-mass part of Hearin & Watson's z_starve (needs full growth
 histories). Whether the bright ξ₂ behaviour reflects satellite velocities
 rather than selection could be separated with red/blue w_p(r_p).
 
-**Next:** second observer seed (obs_seed=123) of the new default before
-regenerating paper figures.
+**Done (Dec 3):** second observer seed (obs_seed=123) of the new default —
+the seeds agree for the three bright samples and differ only on large scales
+for −18.5 and −17.5 (paper Fig. 9). Paper figures regenerated (see [[Figures]]).

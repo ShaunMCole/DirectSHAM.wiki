@@ -57,7 +57,7 @@ with fits.open('$1') as h:
 | Fordata randoms | `$DATA_DIR/16thNov/rancat_fordata_{N,S,NGC,SGC}.fits` |
 | Formock randoms | `$DATA_DIR/16thNov/rancat_formock_{N,S,NGC,SGC}.fits` |
 | Mock catalogues (default) | `$DATA_DIR/16thNov/N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/mock_{N,S,NGC,SGC}.fits` |
-| Lightcone catalogues | `$DATA_DIR/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/mock_lightcone_{N,S,NGC,SGC}.fits` (to be built; CWR version under `6thOct/lightcone_sig_lgv0.18_0.30_fc0.00_al0.00/`) |
+| Lightcone catalogues | `$DATA_DIR/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/mock_lightcone_{N,S,NGC,SGC}.fits` (built Dec 3 2026; CWR version under `6thOct/lightcone_sig_lgv0.18_0.30_fc0.00_al0.00/`) |
 | Lightcone checkpoints | `$DATA_DIR/16thNov/lightcone_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/subhalos_{N,S}_snap{39,40,41,43,45,47,50}.fits` |
 | Data clustering | `$DATA_DIR/16thNov/clustering/data/` |
 | Mock clustering (cut-sky) | `$DATA_DIR/16thNov/N_neigh_lum50/.../clustering/` |
@@ -110,7 +110,7 @@ boundaries 0/0.05/0.10/0.25/0.40/0.45/0.50 with snapshots 50–40 (max 0.11).
 
 | Script | Node | Description |
 |--------|------|-------------|
-| `make_checkpoint_snap.py` | compute | As `make_checkpoint.py` but takes `--snapshot`; writes to lightcone model directory. Run once per snapshot (~30–60 min each) |
+| `make_checkpoint_snap.py` | compute | As `make_checkpoint.py` but takes `--snapshot`; writes to lightcone model directory. Run once per snapshot (~30 min each). The subhalo count grows with redshift: snapshot 40 (2.37e9 subhaloes) was OOM-killed at `--mem=400GB`, so use `--mem=0` (whole node) for snapshots 40 and 39 |
 | `make_mock_snap.py` | login | As `make_mock.py` but reads from lightcone checkpoint; writes full-redshift-range shell mock per snapshot |
 | `make_lightcone.py` | login | Reads the seven shell mocks, applies real-space redshift cuts, vstacks, splits into NGC/SGC, writes final lightcone catalogues |
 | `run_lightcone.sh` | per stage | Driver: `--stage checkpoint` (compute; resumable; `--snaps "..."` to split across nodes), `--stage mock`, `--stage assemble`. Model from config.py |
@@ -146,7 +146,7 @@ different cuts gives wrong dN/dz and biased clustering.
 | `measure_mock_clustering.py` | compute | Mock clustering: unit weights, Zobs positions, njack=0 |
 | `measure_mock_clustering_colour.py` | compute | Red/blue colour-split mock clustering; colour cut applied to both mock and randoms |
 | `measure_clustering_mstar.py` | compute | Data and mock clustering for Mr/CIGALE/FSF stellar mass threshold samples; `--sfq {sf,passive}` applies log(sSFR)=-11 cut to galaxies AND randoms |
-| `measure_wp_cigale_bins.py` | compute | w(r_p) for all 19 KP CIGALE stellar mass × redshift bins; uses LOGM (CIGALE) column; per-bin π_max (20 or 40 Mpc/h) |
+| `measure_wp_cigale_bins.py` | compute | w(r_p) for all 19 KP CIGALE stellar mass × redshift bins; uses LOGM (CIGALE) column; per-bin π_max (20 or 40 Mpc/h). `--mode mock --real_space`: mock real-space ξ(r) instead (selected and positioned on real-space Z, Zobs dropped; randoms cut identically; smu log bins) into `Mcig*_real/` — used for the Table 2 bias |
 | `measure_lss_clustering.py` | compute | LSS large-scale sample clustering (Mr_LSS - 5log h < -20.7, 0.1 < z < 0.3). `--cutsky` for cut-sky mock |
 
 ### Visualisation (paper figures)
@@ -170,7 +170,7 @@ different cuts gives wrong dN/dz and biased clustering.
 | `compare_clustering_colour.py` | — | Flexible CLI-driven red/blue clustering comparison for bright samples |
 | `plot_cigale_bin_clustering.py` | — | s²ξ₀(s): data vs mock for all 19 KP CIGALE bins; 3×2 panel layout |
 | `plot_cigale_bin_wp.py` | — | w(r_p): data vs mock with b²w_lin overlay for all 19 KP CIGALE bins; 3×2 layout |
-| `compute_cigale_stats.py` | — | Bias from ξ₀(s), median halo masses and satellite fractions for all 19 KP CIGALE bins; LaTeX table |
+| `compute_cigale_stats.py` | — | Median halo masses, satellite fractions and bias for all 19 KP CIGALE bins; LaTeX table. Default bias from ξ₀(s) with Kaiser factor; `--real_space` (paper Table 2, adopted Dec 7 2026 following Andres Salcedo's KP method) fits ξ(r) = b² D² ξ_lin(r) to the mock over 10–40 Mpc/h, mock only |
 | `compute_cigale_stats_wp.py` | — | Bias from w(r_p) via Abel transform; b² fitted over 2–20 Mpc/h; LaTeX table |
 | `compare_lss_selections.py` | — | Diagnostic: compares LSS no-kcorr vs pipeline absolute-magnitude sample definitions |
 | `check_halo_completeness.py` | — | Diagnostic: checks parent-satellite self-containment of Uchuu halo files |
@@ -233,14 +233,27 @@ python pipeline/add_stellar_masses.py \
 # 7. Propagate to all files (compute node, 400GB)
 bash pipeline/propagate_stellar_masses.sh
 
-# 8. Measure stellar mass and SF/Q clustering (compute node)
+# 8. Measure stellar mass and SF/Q clustering (compute node; [data|mock])
+bash pipeline/run_mstar_clustering.sh
 bash pipeline/run_sfq_clustering.sh
 bash pipeline/run_cigale_clustering.sh
 
 # 9. Measure LSS clustering (compute node)
-python pipeline/measure_lss_clustering.py --mode data
-python pipeline/measure_lss_clustering.py --mode mock          # lightcone
-python pipeline/measure_lss_clustering.py --mode mock --cutsky # cut-sky
+python pipeline/measure_lss_clustering.py                      # lightcone mock + data
+python pipeline/measure_lss_clustering.py --cutsky --mock_only # cut-sky mock
+
+# 10. Table 2: mock real-space xi(r), then the table
+python pipeline/measure_wp_cigale_bins.py --mode mock --real_space   # compute
+python pipeline/compute_cigale_stats.py --real_space                 # login
+```
+
+Unattended compute steps can go to the batch queue (a regular-queue node has
+its full memory), e.g.
+```bash
+sbatch -q regular -C cpu -A desi -N 1 -t 04:00:00 -J xi_real -o $SCRATCH/xi_real_%j.log \
+  --wrap "source /global/common/software/desi/users/adematti/cosmodesi_environment.sh main; \
+export PYTHONPATH=:\$SCRATCH/LSS/py:\$HOME/DirectSHAM/pipeline:\$PYTHONPATH; \
+cd \$HOME/DirectSHAM/pipeline && python measure_wp_cigale_bins.py --mode mock --real_space"
 ```
 
 ## Dependencies

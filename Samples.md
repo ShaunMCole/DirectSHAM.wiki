@@ -7,24 +7,26 @@ e-correction from Moore et al. (2026), which removes the mean evolution of
 the luminosity function. A lower redshift limit z = 0.02 avoids the regime
 where the Uchuu completeness limit (V_peak > 70 km/s) becomes relevant.
 
-**Note:** halo mass and f_sat columns below are to be filled in from
-`compute_bias.py` run on the Dec 2 2026 default model
-(`seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm`).
+Values for the Dec 2 2026 default model
+(`seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm`), printed by `compute_bias.py`
+(paper Table 1). Median host halo virial masses log₁₀ M̃_host in h⁻¹M☉.
 
-| Mr cut | zmin | zmax | Median z | Median log Mvir (h⁻¹M☉) | f_sat |
-|--------|------|------|----------|--------------------------|-------|
-| −22.0  | 0.02 | 0.50 | 0.384 | — | — |
-| −21.5  | 0.02 | 0.42 | 0.328 | — | — |
-| −21.0  | 0.02 | 0.34 | 0.265 | — | — |
-| −20.5  | 0.02 | 0.28 | 0.220 | — | — |
-| −20.0  | 0.02 | 0.23 | 0.182 | — | — |
-| −19.5  | 0.02 | 0.19 | 0.150 | — | — |
-| −19.0  | 0.02 | 0.15 | 0.119 | — | — |
-| −18.5  | 0.02 | 0.12 | 0.093 | — | — |
-| −18.0  | 0.02 | 0.10 | 0.079 | — | — |
-| −17.5  | 0.02 | 0.08 | 0.064 | — | — |
+| Mr cut | zmin | zmax | Median z | log M̃_host (cen) | log M̃_host (sat) | f_sat |
+|--------|------|------|----------|------|------|-------|
+| −22.0  | 0.02 | 0.50 | 0.384 | 13.30 | 13.98 | 0.130 |
+| −21.5  | 0.02 | 0.42 | 0.328 | 12.94 | 13.77 | 0.168 |
+| −21.0  | 0.02 | 0.34 | 0.265 | 12.62 | 13.60 | 0.199 |
+| −20.5  | 0.02 | 0.28 | 0.220 | 12.35 | 13.45 | 0.221 |
+| −20.0  | 0.02 | 0.23 | 0.182 | 12.13 | 13.34 | 0.239 |
+| −19.5  | 0.02 | 0.19 | 0.150 | 11.95 | 13.25 | 0.256 |
+| −19.0  | 0.02 | 0.15 | 0.119 | 11.80 | 13.20 | 0.274 |
+| −18.5  | 0.02 | 0.12 | 0.093 | 11.67 | 13.14 | 0.285 |
+| −18.0  | 0.02 | 0.10 | 0.079 | 11.56 | 13.09 | 0.292 |
+| −17.5  | 0.02 | 0.08 | 0.064 | 11.46 | 13.04 | 0.294 |
 
-Halo mass and satellite fraction are from the mock catalogues.
+Halo mass and satellite fraction are from the mock catalogues. Relative to the
+al0.02 model the central masses fell by up to 0.10 dex at the bright end
+(larger σ_v there); f_sat is essentially unchanged.
 
 ## Colour split
 
