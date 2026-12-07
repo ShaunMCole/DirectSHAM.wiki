@@ -55,5 +55,5 @@ New users: start with the *Getting started* section of the repository README.
 - Clustering validation: complete for the CWR model (luminosity, colour, stellar
   mass, LSS samples); being regenerated for the current default
 - Paper: submitted for DESI Collaboration Wide Review (CWR), November 2026
-- Paper figures: regenerated for the Dec 2 default except Fig. 18 and the
-  Table 2 bias (switching to mock real-space ξ(r)); see [[Figures]]
+- Paper figures and tables: all regenerated for the Dec 2 default (Dec 7);
+  Table 2 bias now from the mock real-space ξ(r); see [[Figures]]

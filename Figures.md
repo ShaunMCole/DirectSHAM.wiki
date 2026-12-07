@@ -25,7 +25,7 @@ Script-to-figure mapping for Cole et al. (2026). All plotting scripts are in
 | 15 | `compare_clustering_mstar.py` | ξ₀ and ξ₂ for CIGALE (red) and FSF (green) stellar mass threshold samples |
 | 16 | `compare_clustering_sfq.py` | ξ₀ and ξ₂ for star-forming and quenched subsamples, four stellar mass bins (CIGALE sSFR) |
 | 17 | `S5PanelClustering2.py` (lightcone mode) | Lightcone mock ξ₀ and ξ₂ vs data, five luminosity bins |
-| 18 | `plot_lss_clustering.py` | LSS sample ξ₀ and ξ₂: data (black/grey), lightcone mock (red), cut-sky mock (blue) |
+| 18 | `plot_lss_clustering.py --cutsky` | LSS sample ξ₀ and ξ₂: data (black/grey), lightcone mock (blue), cut-sky mock (red) |
 
 ### Regeneration status for the Dec 2 2026 default (`seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm`)
 
@@ -41,9 +41,9 @@ figures (3, 4, 6, 7) do not depend on the SHAM parameters.
 | 15 | Done Dec 7 — `compare_clustering_mstar.py` |
 | 16 | Done Dec 7 — `compare_clustering_sfq.py` |
 | 17 | Done Dec 7 — `S5PanelClustering2.py --lightcone` |
-| 18 | Pending — LSS data and cut-sky mock clustering (batch job), then `plot_lss_clustering.py --cutsky` |
+| 18 | Done Dec 7 — `plot_lss_clustering.py --cutsky` |
 | Table 1 | Done Dec 3 — printed by `compute_bias.py` |
-| Table 2 | Pending — mock real-space ξ(r) (`measure_wp_cigale_bins.py --mode mock --real_space`), then `compute_cigale_stats.py --real_space` |
+| Table 2 | Done Dec 7 — `measure_wp_cigale_bins.py --mode mock --real_space`, then `compute_cigale_stats.py --real_space` (values in [[Samples]]) |
 
 Figures 1, 2, 3, 5, 6, 7 are produced by inspection/diagnostic scripts or
 notebooks and do not have a dedicated standalone plotting script in
@@ -108,7 +108,12 @@ low-z snapshots) and above the data at s ≳ 10 Mpc/h.
 ### Fig. 18 — LSS large-scale clustering
 `plot_lss_clustering.py --cutsky` reads from `lightcone_.../clustering/lss/`
 (data and lightcone mock) and `model_dir/clustering/lss/mock_cutsky/`.
-Mock monopole tracks data well 1–60 Mpc/h including BAO peak.
+Output `plot_lss_clustering_cutsky.{pdf,jpg}` in the working directory.
+Lightcone blue, cut-sky red, solid ξ₀, dashed ξ₂. Regenerated Dec 7 for the
+Dec 2 default: both mocks track the data closely to s ≈ 30 Mpc/h (ξ₂ to
+≈ 100 Mpc/h); at 40–90 Mpc/h the data ξ₀ lies slightly below the mocks
+(≲ 2σ). Lightcone and cut-sky nearly identical (lightcone ξ₀ ~2% higher on
+large scales).
 
 ## Clustering output file locations
 

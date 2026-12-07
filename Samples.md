@@ -98,6 +98,43 @@ Meaningful SF/Q vs red/blue comparison is only possible at log M* < 10.1,
 where the star-forming fraction is large enough to give the blue selection
 reasonable purity.
 
+## KP CIGALE stellar mass × redshift bins (paper Table 2)
+
+Bins specified for the DESI KP DR3 mock paper. Values for the Dec 2 2026
+default model, from `compute_cigale_stats.py --real_space` (Dec 7 2026).
+Bias b from the mock real-space ξ(r) = b² D²(z_eff) ξ_lin(r), fitted over
+10–40 Mpc/h (z_eff = median redshift); replaces the earlier w(r_p) values
+(which were 0.07–0.26 higher). Halo masses log₁₀ M̃_host in h⁻¹M☉.
+
+| z range | log M* | log M̃ (cen) | log M̃ (sat) | f_sat | b |
+|---------|--------|-------------|-------------|-------|---|
+| 0.027–0.043 | 8.5–9.0   | 11.02 | 12.67 | 0.284 | 0.976 |
+|             | 9.0–9.5   | 11.22 | 12.84 | 0.303 | 1.011 |
+|             | 9.5–10.0  | 11.46 | 12.99 | 0.330 | 1.089 |
+|             | 10.0–10.5 | 11.70 | 13.12 | 0.334 | 1.165 |
+|             | 10.5–11.0 | 12.12 | 13.38 | 0.287 | 1.254 |
+| 0.043–0.068 | 9.0–9.5   | 11.24 | 12.86 | 0.307 | 0.927 |
+|             | 9.5–10.0  | 11.46 | 13.01 | 0.336 | 0.997 |
+|             | 10.0–10.5 | 11.70 | 13.15 | 0.342 | 1.030 |
+|             | 10.5–11.0 | 12.09 | 13.36 | 0.291 | 1.091 |
+| 0.068–0.107 | 9.5–10.0  | 11.46 | 12.98 | 0.326 | 1.180 |
+|             | 10.0–10.5 | 11.68 | 13.15 | 0.345 | 1.269 |
+|             | 10.5–11.0 | 12.05 | 13.35 | 0.302 | 1.348 |
+|             | 11.0–12.0 | 12.70 | 13.70 | 0.233 | 1.568 |
+| 0.107–0.162 | 10.0–10.5 | 11.70 | 13.16 | 0.343 | 1.218 |
+|             | 10.5–11.0 | 12.05 | 13.35 | 0.309 | 1.280 |
+|             | 11.0–12.0 | 12.68 | 13.68 | 0.234 | 1.425 |
+| 0.162–0.240 | 10.5–11.0 | 12.06 | 13.36 | 0.317 | 1.379 |
+|             | 11.0–12.0 | 12.69 | 13.68 | 0.238 | 1.538 |
+| 0.240–0.344 | 11.0–12.0 | 12.66 | 13.69 | 0.255 | 1.641 |
+
+At fixed redshift b rises monotonically with stellar mass. At fixed stellar
+mass it varies by up to ~0.15 between redshift bins with no systematic trend
+(the 0.043–0.068 bin is low throughout), although the central halo masses
+are nearly redshift-independent — attributed in the paper to sample variance
+in a single realisation. Could be tested by propagating stellar masses to the
+obs_seed=123 mock and rerunning the 19 bins.
+
 ## LSS large-scale sample
 
 Defined by Ashley Ross for BAO-scale clustering validation:
