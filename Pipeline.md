@@ -54,6 +54,11 @@ with fits.open('$1') as h:
 |------|------|
 | BGS DR2 data | `$DATA_DIR/16thNov/BGS_BRIGHT_16thNov.fits` |
 | BGS augmented (with M*) | `$DATA_DIR/16thNov/BGS_BRIGHT_16thNov_augmented.fits` |
+| K-corrections, CWR (Iron FSF) | `$DATA_DIR/kcorr_data/` (= `pipeline/data`; read-only) |
+| K-corrections, Loa model-only | `$DATA_DIR/kcorr_loa_model/` (with the training table `fsf_loa_v2.0_main_bright_model.fits`) |
+| BGS-BRIGHT + BGS-FAINT, Loa K, Om0=0.315 | `$DATA_DIR/LOA_14thDec/BGS_{BRIGHT,FAINT}_14thDec.fits` |
+| BGS-FAINT, CWR K, Om0=0.313 (superseded) | `$DATA_DIR/FAINT_7thDec/` |
+| Loa FastSpecFit catalogues | `/global/cfs/cdirs/desi/vac/dr2/fastspecfit/loa/v2.0/catalogs/fastspec-loa-main-bright-nside1-hp??.fits` |
 | Fordata randoms | `$DATA_DIR/16thNov/rancat_fordata_{N,S,NGC,SGC}.fits` |
 | Formock randoms | `$DATA_DIR/16thNov/rancat_formock_{N,S,NGC,SGC}.fits` |
 | Mock catalogues (default) | `$DATA_DIR/16thNov/N_neigh_lum50/seed000_sig_lgv0.24_0.42_fc0.00_al0.03_hm_ahm/mock_{N,S,NGC,SGC}.fits` |
@@ -79,6 +84,28 @@ where `$DATA_DIR = /global/cfs/cdirs/desi/users/smcole/DirectSHAM/`.
 | `config.py` | Central configuration: data paths, default parameters, cosmology, lightcone shell definitions |
 | `pipeline_utils.py` | Shared utilities: `setup_logging()`, `make_paths()`, `make_lightcone_paths()`, `write_fits_meta()` |
 | `MockCode.py` | Core SHAM engine: shell-by-shell matching, FracZpeak computation, two-parameter colour matching |
+
+### Input catalogues and K-corrections (branch `bgs-faint`)
+
+The analysis modules (`catalogue_analysis.py`, `kcorrections.py`,
+`redshift_weights.py`, `rootfinders.py`, `cosmology.py`) are in `pipeline/`.
+K-correction files are read from and written to `kcorrections.KCORR_DIR`
+(default `./data` = CWR `kcorr_data`); scripts select another set with
+`--kcorr_dir`.
+
+| Script | Node | Description |
+|--------|------|-------------|
+| `make_fsf_training.py` | compute | Loa FSF training table: model-only 0.1(g−r), fixed-band K for g r z W1 |
+| `make_kcorr.py` | compute | Look-up tables and K polynomials into a chosen directory (`--source iron` reproduces `kcorr_data` with `--cosmology_om0 0.313`; `--source loa` → `kcorr_loa_model`) |
+| `augment_bgs.py` | compute | Augmented BGS-BRIGHT catalogue (port of `Augment_BGS_cat.ipynb`), incl. zfmax |
+| `make_faint_catalogue.py` | compute | BGS-FAINT catalogue (`--kcorr_dir`, `--vacshape`) |
+| `compare_catalogues.py` | any | Column-by-column regression comparison of two FITS catalogues |
+| `compare_augmented.py` | login | Per-galaxy comparison of two augmented catalogues (colour, M_r, zmax, zfmax, red peak vs z) |
+| `faint_selection.py`, `faint_zmap.py` | — | FAINT selection; z_faint ↔ z_bright at fixed M^SHAM |
+| `check_bgs_cuts.py`, `inspect_faint.py`, `compare_faint_bright.py` | login | FAINT cut verification, inspection, FAINT vs BRIGHT donor colour comparison |
+| `plot_donor_schematic.py` | login | Explanatory figure: donor shell for a FAINT slice, one colour and two extreme colours (real K polynomials) |
+
+See [[BGS-FAINT]].
 
 ### Mock construction (cut-sky)
 

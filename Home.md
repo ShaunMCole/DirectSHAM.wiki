@@ -12,7 +12,7 @@ The method is described in **Cole et al. (2026, MNRAS submitted)**.
 | [[Parameters]] | Scatter parametrisation, model parameters, current best-fit values |
 | [[Samples]] | Luminosity, colour, stellar mass and LSS sample definitions |
 | [[Figures]] | Script-to-figure mapping for the paper |
-| [[BGS-FAINT]] | Plans for extending the method to the BGS-FAINT survey *(not yet written)* |
+| [[BGS-FAINT]] | Extending the method to BGS-FAINT: method, selection, Loa model-only K-corrections, status |
 | [[Tuning]] | Plans for tuning the model to improve the clustering |
 
 ## Quick start
@@ -57,3 +57,6 @@ New users: start with the *Getting started* section of the repository README.
 - Paper: submitted for DESI Collaboration Wide Review (CWR), November 2026
 - Paper figures and tables: all regenerated for the Dec 2 default (Dec 7);
   Table 2 bias now from the mock real-space ξ(r); see [[Figures]]
+- BGS-FAINT (branch `bgs-faint`, from Dec 7 2026): input pipeline ported into
+  the repo with regression tests, Loa model-only colours/K-corrections,
+  Om0 = 0.315; CWR code frozen at tag `cwr-dec2026`. See [[BGS-FAINT]]

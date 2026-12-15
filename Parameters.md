@@ -4,10 +4,13 @@ Page detailing all parameters
 
 ## Cosmology
 
-Analysis cosmology (all distances in Mpc/h):
+Analysis cosmology (all distances in Mpc/h), defined once in `config.py`:
 ```python
-FlatLambdaCDM(H0=100, Om0=0.313, Tcmb0=2.725)
+FlatLambdaCDM(H0=100, Om0=0.315, Tcmb0=2.725)
 ```
+Om0 = 0.315 on branch `bgs-faint` (Dec 2026): the DESI fiducial cosmology to
+< 2×10⁻⁴ mag in distance modulus at z < 0.6, and FastSpecFit's to < 6×10⁻⁵ mag.
+The CWR version (tag `cwr-dec2026`) used Om0 = 0.313.
 
 Uchuu simulation cosmology (used only in `make_checkpoint.py` for subhalo
 redshift mapping):
