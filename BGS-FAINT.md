@@ -59,8 +59,9 @@ the BRIGHT direct SHAM:
    enough donors, but not so wide that evolution across it matters.
 4. **Fibre cut.** The fibre-magnitude cut is applied afterwards, by
    recomputing each clone's fibre magnitude at its new redshift from its
-   Tractor model profile (`SHAPE_R`, `SERSIC`, ellipticity). *Not yet
-   implemented.*
+   Tractor model profile, keeping its physical size (see *Fibre magnitudes
+   of clones* below). The infrastructure is done and tested; applying it in
+   the slice algorithm is not yet implemented.
 
 ![Donor shell for a FAINT slice](images/donor_schematic_S.png)
 
@@ -197,6 +198,74 @@ applied to the clones.
 model-only colours for the ≈ 52% of galaxies matched to Iron DR1. They served
 the tests above and can be omitted from now on with `--fsf none`.)
 
+## Fibre magnitudes of clones (Dec 15 2026)
+
+**Definition.** `FIBERFLUX` is a model quantity. legacypipe
+(`runbrick.get_fiber_fluxes`, DR9.6.7) renders each source's Tractor model on
+0.262″ pixels with a 1″ FWHM Gaussian PSF, and sums it with photutils in a
+circular aperture of diameter 1.5″ centred on the source. So FIBERFLUX/FLUX
+depends only on the profile: type (PSF, REX, EXP, DEV, SER), Sérsic index,
+|e| and angular half-light radius. It does not depend on orientation, since
+the aperture is circular.
+
+**Look-up table.** `make_fibre_table.py` runs in the DR9 legacypipe container
+(`shifter --image=legacysurvey/legacypipe:DR9.6.7`, Python 3.6). It renders
+unit-flux models exactly as legacypipe does, using the classes of the DR9
+catalogue reader, on a grid:
+- REX, EXP, DEV, and SER with n = 0.5–6 in steps of 0.25
+- |e| = 0–0.95
+- 150 radii, 0.02–30″
+- each point averaged over 3 sub-pixel positions (scatter ≤ 0.001)
+
+It takes 13 min. Table: `$DATA_DIR/fibre/fibre_fraction_dr9.fits`
+(`config.FIBRE_TABLE`). The rendered point-source fraction is 0.778, against
+0.788 for an analytic Gaussian: Tractor integrates the model over pixels.
+
+**Interpolation.** `fibre_flux.FibreFraction` interpolates linearly in
+(log r, |e|, n), in plain numpy. On the 150-radius table, linear interpolation
+of the fraction is unbiased. Interpolating log(fraction) is 0.04% low, because
+of interpolation across |e| and n. A 50-radius table gave errors of 0.1–0.6%.
+
+**Check against the catalogues.** Predicted FIBERFLUX_R = FLUX_R × fraction,
+compared with the catalogue (`check_fibre_flux.py`):
+
+| Sample | N | median ratio | NMAD | p1–p99 |
+|--------|---|--------------|------|--------|
+| BGS-FAINT | 3.6M | 0.9999 | 0.0006 | 0.999–1.002 |
+| BGS-BRIGHT | 7.9M | 1.0000 | 0.0007 | 0.998–1.002 |
+
+The remaining scatter is the sub-pixel effect, so r_fib is reproduced to
+≈ 0.001 mag.
+
+**Clone photometry.** `clone_photometry.ClonePhotometry.move(galaxies, z_new)`
+gives each clone's observed g, r, z and W1 by shifting the galaxy's own
+dereddened magnitudes:
+
+m_X(new) = m_X(old) + ΔDM + [K_X(z_new, c) − K_X(z_old, c)] − Q_X Δz
+
+with the region's Loa K polynomials and Q_g, Q_r, Q_z, Q_W1 = 0.91, 0.78,
+0.45, 0.70. This keeps each galaxy's own colours, including its scatter about
+the K polynomials. It also gives:
+- r_fib = r − 2.5 log₁₀ fraction, with SHAPE_R × D_A(z_old)/D_A(z_new), i.e.
+  fixed physical size; colour gradients are ignored
+- the fibre colour c = (z − W1) − 1.2(g − r) + 1.2, and the FAINT selection
+
+Tests on 500k FAINT galaxies at their own redshift:
+- magnitudes exact; r_fib within 0.0001 ± 0.001 mag
+- c to float precision, with the fibre-limit branch identical to the
+  catalogue for all galaxies
+- 99.97% pass the FAINT selection; the rest lie within the table precision
+  of a limit
+- r agrees with the ABSMAG_RP1 route to 10⁻⁹ mag for any redshift shift
+
+As an example, BRIGHT galaxies moved by Δz = +0.1 become 1.0 mag fainter in r
+but 0.74 mag fainter in r_fib, as they shrink on the sky; 27% then pass the
+FAINT selection.
+
+The donor catalogue (`augment_bgs.py`) now carries FLUX_R and FIBERFLUX_R
+(from the full catalogue) and SHAPE_E1, SHAPE_E2, SERSIC (from the shape VAC,
+`config.VACSHAPE_FILE`), as the FAINT catalogue does.
+
 ## Status and next steps
 
 - [x] FAINT selection verified; FAINT catalogue builder
@@ -210,8 +279,10 @@ the tests above and can be omitted from now on with `--fsf none`.)
       BRIGHT code). `MockCode.py` still reads K-corrections from `./data`
       (CWR), so it needs `set_kcorr_dir` before it is used with the Loa
       catalogues.
-- [ ] Fibre magnitudes at the new redshift from Tractor profiles, applied to
-      the clones
+- [x] Fibre magnitudes from Tractor profiles: DR9-exact look-up table,
+      clone photometry (`clone_photometry.py`), tested on BRIGHT and FAINT;
+      shape columns added to the donor catalogue
+- [ ] Apply the fibre cut to the clones in the slice algorithm
 - [ ] Test: mock FAINT galaxies (with fibre cut) against BGS-FAINT
 - [ ] Red-sequence colour vs z at fixed luminosity, smooth or with a kink near
       z ≈ 0.3, to decide whether donors need an evolution correction or a

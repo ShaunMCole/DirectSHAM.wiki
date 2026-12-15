@@ -58,6 +58,7 @@ with fits.open('$1') as h:
 | K-corrections, Loa model-only | `$DATA_DIR/kcorr_loa_model/` (with the training table `fsf_loa_v2.0_main_bright_model.fits`) |
 | BGS-BRIGHT + BGS-FAINT, Loa K, Om0=0.315 | `$DATA_DIR/LOA_14thDec/BGS_{BRIGHT,FAINT}_14thDec.fits` |
 | BGS-FAINT, CWR K, Om0=0.313 (superseded) | `$DATA_DIR/FAINT_7thDec/` |
+| Fibre-flux fraction table | `$DATA_DIR/fibre/fibre_fraction_dr9.fits` |
 | Loa FastSpecFit catalogues | `/global/cfs/cdirs/desi/vac/dr2/fastspecfit/loa/v2.0/catalogs/fastspec-loa-main-bright-nside1-hp??.fits` |
 | Fordata randoms | `$DATA_DIR/16thNov/rancat_fordata_{N,S,NGC,SGC}.fits` |
 | Formock randoms | `$DATA_DIR/16thNov/rancat_formock_{N,S,NGC,SGC}.fits` |
@@ -104,6 +105,10 @@ K-correction files are read from and written to `kcorrections.KCORR_DIR`
 | `faint_selection.py`, `faint_zmap.py` | — | FAINT selection; z_faint ↔ z_bright at fixed M^SHAM |
 | `check_bgs_cuts.py`, `inspect_faint.py`, `compare_faint_bright.py` | login | FAINT cut verification, inspection, FAINT vs BRIGHT donor colour comparison |
 | `plot_donor_schematic.py` | login | Explanatory figure: donor shell for a FAINT slice, one colour and two extreme colours (real K polynomials) |
+| `make_fibre_table.py` | login (shifter) | Fibre-flux fraction table, DR9 legacypipe definition; run in `legacysurvey/legacypipe:DR9.6.7` |
+| `fibre_flux.py` | — | `FibreFraction` (interpolation in the table), `rescale_radius`, `add_vac_shapes` |
+| `check_fibre_flux.py` | login | Predicted vs catalogue FIBERFLUX_R |
+| `clone_photometry.py` | — | g, r, z, W1, fibre magnitude, fibre colour and FAINT selection for galaxies moved to a new redshift (with tests) |
 
 See [[BGS-FAINT]].
 
