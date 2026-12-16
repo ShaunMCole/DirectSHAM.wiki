@@ -14,6 +14,7 @@ The method is described in **Cole et al. (2026, MNRAS submitted)**.
 | [[Figures]] | Script-to-figure mapping for the paper |
 | [[BGS-FAINT]] | Extending the method to BGS-FAINT: method, selection, Loa model-only K-corrections, status |
 | [[Tuning]] | Plans for tuning the model to improve the clustering |
+| [[Mock-Catalogues]] | Released v1 mock catalogues (cut-sky and lightcone): files, columns, header keys |
 
 ## Quick start
 
